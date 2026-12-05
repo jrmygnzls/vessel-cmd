@@ -1,56 +1,344 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VESSEL-CMD | Cable Threat Monitor</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d0a">
+<title>VESSEL-CMD // AIS TERMINAL</title>
 <style>
-:root{--bg:#07111d;--panel:#0d1b2a;--line:#20364b;--text:#e8f1f8;--muted:#8ea4b8;--cyan:#39c6d8;--red:#ff626e;--orange:#ffad55;--yellow:#f2d36b;--green:#55d6a0}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#16334b 0,#07111d 48%);color:var(--text);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
-.shell{max-width:1500px;margin:auto;padding:22px}header{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border:1px solid #2e657b;border-radius:11px;display:grid;place-items:center;color:var(--cyan);font-weight:900;font-size:18px;background:#0b2635}
-h1{font-size:20px;letter-spacing:2px;margin:0}.sub{color:var(--muted);font-size:11px;letter-spacing:1.5px}.header-right,.toolbar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pill,.btn{border:1px solid var(--line);background:#0c1c2a;color:var(--muted);padding:8px 11px;border-radius:8px;font-size:11px}.pill b{color:var(--green)}.btn{cursor:pointer;color:var(--text)}.btn:hover{border-color:var(--cyan)}
-.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}select{background:#091725;border:1px solid var(--line);color:var(--text);padding:9px 11px;border-radius:7px;outline:none}
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.metric,.panel{background:linear-gradient(145deg,rgba(16,34,53,.97),rgba(10,24,38,.97));border:1px solid var(--line);border-radius:12px}.metric{padding:14px 16px}.metric-label{color:var(--muted);font-size:10px;letter-spacing:1.2px;text-transform:uppercase}.metric-value{font-size:26px;font-weight:700;margin:4px 0}.metric-note{font-size:11px;color:var(--muted)}.metric.red .metric-value{color:var(--red)}.metric.orange .metric-value{color:var(--orange)}.metric.cyan .metric-value{color:var(--cyan)}.metric.green .metric-value{color:var(--green)}
-.main-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,.9fr);gap:14px;align-items:start}.panel{padding:15px;margin-bottom:14px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.panel-title{font-size:12px;font-weight:700;letter-spacing:1.1px}.panel-kicker{font-size:10px;color:var(--muted)}
-.map-wrap{height:320px;position:relative;overflow:hidden;border:1px solid #1c3b50;border-radius:9px;background:#071927}.map-wrap svg{width:100%;height:100%;display:block}.map-label{position:absolute;left:12px;top:10px;background:#071522d9;border:1px solid #25465b;padding:6px 8px;border-radius:6px;font-size:10px;color:#b6cad8}.map-label.right{left:auto;right:12px}.map-legend{display:flex;gap:15px;flex-wrap:wrap;padding-top:10px;color:var(--muted);font-size:10px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
-table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:var(--muted);font-size:9px;letter-spacing:.9px;font-weight:600;padding:9px 8px;border-bottom:1px solid var(--line)}td{padding:11px 8px;border-bottom:1px solid #1a2d40;white-space:nowrap}tbody tr{cursor:pointer}tbody tr:hover,tbody tr.selected{background:#123047}tbody tr:last-child td{border-bottom:0}.vessel-name{font-weight:700}.secondary{display:block;color:var(--muted);font-size:10px;margin-top:2px}.status{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:4px 7px;font-size:10px;font-weight:700}.status.critical{background:#48212b;color:#ff8992}.status.high{background:#49301c;color:#ffc078}.status.watch{background:#453e20;color:#f5df82}.status.low{background:#173c34;color:#78e0b5}
-.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.detail{padding:10px;background:#091827;border:1px solid #1c3448;border-radius:8px}.detail label{display:block;color:var(--muted);font-size:9px;letter-spacing:.8px;margin-bottom:4px}.detail strong{font-size:13px}.risk-bar{height:7px;border-radius:10px;background:#1b3042;overflow:hidden;margin:8px 0}.risk-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--yellow),var(--orange),var(--red));border-radius:10px}.callout{padding:10px 11px;border:1px solid #68412a;background:#2b2119;border-radius:8px;color:#ffd09d;font-size:11px;margin-top:10px}
-.cable-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #1b3042}.cable-row:last-child{border:0}.cable-name{font-weight:600;font-size:12px}.cable-meta{font-size:10px;color:var(--muted);margin-top:3px}.distance{font-weight:700;color:var(--orange);white-space:nowrap}.alert{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #1b3042}.alert:last-child{border:0}.alert-mark{width:7px;border-radius:5px;background:var(--orange);flex:none}.alert-mark.critical{background:var(--red)}.alert-title{font-size:11px;font-weight:700}.alert-text{font-size:10px;color:var(--muted);margin-top:3px}.small-note{color:var(--muted);font-size:10px;line-height:1.5}.footer{color:#6f879b;font-size:10px;text-align:center;padding:5px 0 18px}
-@media(max-width:900px){.main-grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.shell{padding:12px}header{align-items:flex-start;flex-direction:column}.metrics{gap:8px}.metric{padding:11px}.metric-value{font-size:22px}.map-wrap{height:250px}.table-scroll{overflow-x:auto}.detail-grid{grid-template-columns:1fr 1fr}}
+:root{--bg:#080d0a;--panel:#0d1510;--panel2:#101c14;--line:#24412d;--green:#72f59a;--green2:#b6ffc8;--muted:#83a58d;--amber:#ffc66d;--red:#ff7777;--cyan:#80dfff;--font:Consolas,"Cascadia Code","Courier New",monospace}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#14271a 0%,var(--bg) 55%);color:var(--green2);font-family:var(--font);font-size:12px;line-height:1.32}
+.wrap{max-width:1200px;margin:auto;padding:9px 10px 18px}.top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 0 7px;margin-bottom:8px}.brand{font-size:17px;font-weight:bold;letter-spacing:2px;color:var(--green)}.sub{color:var(--muted);font-size:11px;letter-spacing:1.2px}.status{color:var(--green);font-size:11px}.led{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 10px var(--green);margin-right:7px}
+.grid{display:grid;grid-template-columns:minmax(230px,.72fr) minmax(0,1.5fr);gap:8px}.panel{border:1px solid var(--line);background:linear-gradient(180deg,rgba(15,27,18,.96),rgba(9,16,11,.96));box-shadow:0 10px 35px #0005;border-radius:5px;overflow:hidden;margin-bottom:7px}.bar{padding:7px 10px;background:#132319;border-bottom:1px solid var(--line);color:var(--green);font-size:11px;letter-spacing:1.4px;display:flex;justify-content:space-between}.body{padding:8px}.prompt{color:var(--green);margin:0 0 7px}.hint{font-size:10px;color:var(--muted);margin:3px 0 6px}
+label{display:block;color:var(--muted);font-size:10px;margin:8px 0 4px;letter-spacing:.6px}input,textarea{width:100%;background:#050a07;border:1px solid #31553b;border-radius:4px;padding:8px;color:var(--green2);font:inherit;outline:none}input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 2px #72f59a20}input::placeholder,textarea::placeholder{color:#496a52}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}button,.linkbtn{border:1px solid #477953;background:#14271a;color:var(--green);font:inherit;font-size:11px;padding:7px 10px;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block}button:hover,.linkbtn:hover{background:#1d3925;border-color:var(--green)}button.primary{background:#1d4629;color:#d5ffe0;border-color:var(--green)}button:disabled{opacity:.45;cursor:wait}
+.kv{display:grid;grid-template-columns:145px 1fr;gap:5px 9px}.k{color:var(--muted);font-size:11px}.v{color:#e0ffe7;overflow-wrap:anywhere}.empty{color:#65816b}.notice{border:1px solid #66502c;background:#211a0e;color:var(--amber);padding:10px;border-radius:4px;font-size:11px;margin-top:12px}.error{border-color:#653737;background:#211010;color:var(--red)}.ok{border-color:#285b38;background:#102015;color:var(--green2)}
+.quick-access{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--green);background:linear-gradient(90deg,#102418,#0b130d);padding:9px;border-radius:5px;margin:0 0 8px;box-shadow:0 8px 25px #0005}.quick-access .quick-label{font-size:10px;color:var(--muted);letter-spacing:1.2px;margin-bottom:5px}.quick-access .copyline{margin:0}.quick-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.quick-actions .linkbtn{white-space:nowrap}.copyline{background:#050a07;border:1px dashed #477953;padding:6px;color:var(--green2);overflow-wrap:anywhere;margin:7px 0;font-size:12px}.section-title{font-size:11px;color:var(--green);letter-spacing:1px;margin:2px 0 8px}.small{font-size:11px;color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.links{display:flex;flex-wrap:wrap;gap:8px}.footer{color:#58705e;text-align:center;font-size:10px;margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.cable-panel{border-color:#4a9b60;box-shadow:0 0 0 1px #4a9b6022,0 8px 24px #0005}.cable-panel .bar{background:#183522;color:#b6ffc8}.cable-panel .body{padding:7px 9px}.cable-panel #cableResults{margin-top:5px;padding:7px 9px}.cable-panel #cableTag{color:#b6ffc8;font-weight:bold}.cable-panel .small{font-size:10px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#050a07;padding:12px;border:1px solid #1e3826;border-radius:4px;color:#a9dcb5;font-size:11px;max-height:220px;overflow:auto}
+@media(max-width:760px){.quick-access{grid-template-columns:1fr}.quick-actions{justify-content:flex-start}.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.kv{grid-template-columns:125px 1fr}.two{grid-template-columns:1fr}}
 </style>
 </head>
-<body><div class="shell">
-<header><div class="brand"><div class="logo">VC</div><div><h1>VESSEL-CMD</h1><div class="sub">SUBSEA CABLE THREAT MONITOR // DEMO</div></div></div><div class="header-right"><span class="pill">SYSTEM <b>● DEMO ONLINE</b></span><span class="pill">TIME STANDARD <b>UTC</b></span><span class="pill" id="clock">--:--:-- UTC</span></div></header>
-<div class="toolbar"><div class="toolbar-left"><span class="panel-kicker">ACTIVE WATCHLIST</span><select id="cableSelect" aria-label="Select cable"><option value="all">All monitored cables</option><option value="north">Northstar Link</option><option value="pacific">Pacific Gateway</option><option value="coral">Coral Sea Express</option></select><select id="riskFilter" aria-label="Filter risk"><option value="all">All risk levels</option><option value="Critical">Critical</option><option value="High">High</option><option value="Watch">Watch</option><option value="Low">Low</option></select></div><div class="toolbar-left"><button class="btn" onclick="resetFilters()">RESET FILTERS</button><button class="btn" onclick="alert('Demo only: connect a live AIS data source to enable refresh.')">↻ REFRESH DATA</button></div></div>
-<section class="metrics"><div class="metric red"><div class="metric-label">Critical proximity</div><div class="metric-value" id="criticalCount">1</div><div class="metric-note">Vessels within 500 m (demo threshold)</div></div><div class="metric orange"><div class="metric-label">High risk watch</div><div class="metric-value" id="highCount">1</div><div class="metric-note">Vessels within 1 km</div></div><div class="metric cyan"><div class="metric-label">Vessels monitored</div><div class="metric-value" id="vesselCount">4</div><div class="metric-note">Across selected cable watchlist</div></div><div class="metric green"><div class="metric-label">Cables in watchlist</div><div class="metric-value">3</div><div class="metric-note">Illustrative cable routes</div></div></section>
-<div class="main-grid"><main>
-<section class="panel"><div class="panel-head"><div><div class="panel-title">01 // OPERATIONAL OVERVIEW</div><div class="panel-kicker">Illustrative vessel positions relative to cable routes</div></div><span class="panel-kicker">NOT FOR NAVIGATION</span></div>
-<div class="map-wrap"><div class="map-label">NORTH ATLANTIC // DEMO VIEW</div><div class="map-label right">AIS POSITIONS · SIMULATED</div>
-<svg viewBox="0 0 900 330" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Schematic map showing vessel positions and subsea cable routes"><defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#173348" stroke-width="1"/></pattern><filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="900" height="330" fill="#081b2a"/><rect width="900" height="330" fill="url(#grid)"/><path d="M0 0H170L205 42 183 78 224 112 194 154 228 194 182 225 204 275 163 330H0Z" fill="#173344" stroke="#315368"/><path d="M900 0H775L744 36 765 76 725 115 754 155 714 199 746 240 720 290 755 330H900Z" fill="#173344" stroke="#315368"/>
-<g fill="none" stroke-width="3" stroke-linecap="round"><path d="M190 270 C330 240 390 120 520 150 S690 225 748 95" stroke="#39c6d8"/><path d="M195 95 C330 125 405 250 560 230 S690 120 748 180" stroke="#4e9bff"/><path d="M210 305 C350 280 470 290 580 170 S690 70 750 45" stroke="#b18cff" stroke-dasharray="7 7"/></g>
-<g font-size="11" fill="#b8d2e2"><text x="330" y="205">NORTHSTAR LINK</text><text x="420" y="95">PACIFIC GATEWAY</text><text x="525" y="275">CORAL SEA EXPRESS</text></g>
-<g filter="url(#glow)"><circle cx="492" cy="154" r="8" fill="#ff626e" stroke="#ffd7da" stroke-width="2"/><path d="M492 141V167M479 154H505" stroke="#ff626e" opacity=".7"/><circle cx="538" cy="186" r="7" fill="#ffad55" stroke="#ffe1c1" stroke-width="2"/><circle cx="375" cy="125" r="6" fill="#f2d36b" stroke="#fff0ae" stroke-width="2"/><circle cx="640" cy="238" r="6" fill="#55d6a0" stroke="#baffdf" stroke-width="2"/></g>
-<g font-size="10" fill="#e8f1f8"><text x="507" y="146">MV BLUE HORIZON</text><text x="550" y="181">OCEAN PIONEER</text><text x="386" y="119">SEA MERIDIAN</text><text x="652" y="234">PACIFIC TRADER</text></g><g fill="#86a4b8" font-size="9"><text x="20" y="315">SCHEMATIC ROUTES · NOT GEOGRAPHICALLY ACCURATE</text><text x="780" y="315">DEMO DATA</text></g></svg></div>
-<div class="map-legend"><span><i class="dot" style="background:#ff626e"></i>Critical</span><span><i class="dot" style="background:#ffad55"></i>High</span><span><i class="dot" style="background:#f2d36b"></i>Watch</span><span><i class="dot" style="background:#55d6a0"></i>Low</span><span><i class="dot" style="background:#39c6d8"></i>Cable route</span></div></section>
-<section class="panel"><div class="panel-head"><div><div class="panel-title">02 // VESSELS NEAR MONITORED CABLES</div><div class="panel-kicker">Select a vessel to inspect its proximity details</div></div><span class="panel-kicker" id="resultCount">4 RESULTS</span></div><div class="table-scroll"><table><thead><tr><th>VESSEL / MMSI</th><th>NEAREST CABLE</th><th>DISTANCE</th><th>SPEED</th><th>RISK</th></tr></thead><tbody id="vesselRows"></tbody></table></div></section>
-<section class="panel"><div class="panel-head"><div><div class="panel-title">03 // RECENT ALERT ACTIVITY</div></div><span class="panel-kicker">UTC · DEMO LOG</span></div><div id="alerts"><div class="alert"><div class="alert-mark critical"></div><div><div class="alert-title">CRITICAL PROXIMITY — MV BLUE HORIZON</div><div class="alert-text">Reported 0.32 km from Northstar Link · 23:31 UTC · Status: Under review</div></div></div><div class="alert"><div class="alert-mark"></div><div><div class="alert-title">SLOW SPEED NEAR CABLE — OCEAN PIONEER</div><div class="alert-text">Speed 1.2 kn within 0.78 km of Pacific Gateway · 23:18 UTC · Status: New</div></div></div><div class="alert"><div class="alert-mark"></div><div><div class="alert-title">PROXIMITY WATCH — SEA MERIDIAN</div><div class="alert-text">Within 2.4 km of Northstar Link · 22:54 UTC · Status: Acknowledged</div></div></div></div></section>
-</main><aside>
-<section class="panel"><div class="panel-head"><div><div class="panel-title">04 // SELECTED VESSEL</div><div class="panel-kicker">Live profile placeholder · select a row</div></div><span class="status critical" id="detailRisk">CRITICAL</span></div><h2 id="detailName" style="font-size:17px;margin:0 0 3px">MV BLUE HORIZON</h2><div class="panel-kicker" id="detailMmsi">MMSI 232004081 · Cargo vessel</div><div class="risk-bar"><span id="riskFill" style="width:92%"></span></div><div class="panel-kicker" id="riskScore">Illustrative risk indicator: 92 / 100</div>
-<div class="detail-grid" style="margin-top:13px"><div class="detail"><label>NEAREST CABLE</label><strong id="detailCable">Northstar Link</strong></div><div class="detail"><label>DISTANCE TO CABLE</label><strong id="detailDistance">0.32 km</strong></div><div class="detail"><label>SPEED / COURSE</label><strong id="detailSpeed">2.1 kn / 084°</strong></div><div class="detail"><label>NAV STATUS</label><strong id="detailStatus">Under way</strong></div><div class="detail"><label>LATITUDE</label><strong id="detailLat">53.13425</strong></div><div class="detail"><label>LONGITUDE</label><strong id="detailLon">1.53010</strong></div><div class="detail"><label>LAST AIS UPDATE</label><strong id="detailUpdate">23:31:08 UTC</strong></div><div class="detail"><label>FLAG / TYPE</label><strong id="detailFlag">Malta / Cargo</strong></div></div><div class="callout" id="detailReason">Proximity alert: vessel is inside the illustrative 500 m critical monitoring band. This is an indicator for review, not proof of suspicious activity.</div></section>
-<section class="panel"><div class="panel-head"><div><div class="panel-title">05 // NEAREST SUBSEA CABLES</div><div class="panel-kicker">Calculated from sample vessel position</div></div></div><div id="cableDistances"><div class="cable-row"><div><div class="cable-name">Northstar Link</div><div class="cable-meta">Active route · Demo dataset</div></div><div class="distance">0.32 km</div></div><div class="cable-row"><div><div class="cable-name">Pacific Gateway</div><div class="cable-meta">Active route · Demo dataset</div></div><div class="distance">4.80 km</div></div><div class="cable-row"><div><div class="cable-name">Coral Sea Express</div><div class="cable-meta">Active route · Demo dataset</div></div><div class="distance">8.15 km</div></div></div></section>
-<section class="panel"><div class="panel-head"><div class="panel-title">06 // RISK INDICATORS</div><span class="panel-kicker">CONTEXT REQUIRED</span></div><div class="cable-row"><div><div class="cable-name">Proximity</div><div class="cable-meta">Distance from cable route</div></div><span class="status critical">Critical</span></div><div class="cable-row"><div><div class="cable-name">Low speed</div><div class="cable-meta">Below 3 knots in demo</div></div><span class="status high">Review</span></div><div class="cable-row"><div><div class="cable-name">Repeated passes</div><div class="cable-meta">No confirmed history in demo</div></div><span class="status low">Unknown</span></div><p class="small-note">Fishing, maintenance, weather, anchoring and normal navigation can produce similar patterns. Verify vessel identity, AIS history and local operating context before escalating.</p></section>
-</aside></div><div class="footer">VESSEL-CMD CONCEPT PREVIEW · ALL VESSEL POSITIONS, CABLE ROUTES, DISTANCES AND ALERTS ON THIS PAGE ARE FICTIONAL DEMO DATA.</div></div>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="brand">VESSEL-CMD <span style="color:#6c8d73">//</span> AIS TERMINAL</div><div class="sub">MARITIME IDENTIFICATION &amp; POSITION LOOKUP</div></div>
+    <div class="actions" style="margin-top:0;align-items:center"><div class="status"><span class="led"></span>CLIENT READY // BROWSER MODE</div></div>
+  </header>
+
+  <div class="marine-traffic-access" style="display:flex;justify-content:flex-end;margin:0 0 10px">
+    <a class="linkbtn" href="https://www.marinetraffic.com/" target="_blank" rel="noopener noreferrer" title="Open MarineTraffic in a new tab">OPEN MARINETRAFFIC ↗</a>
+  </div>
+
+  <section class="quick-access" aria-label="Quick access">
+    <div>
+      <div class="quick-label">QUICK ACCESS // COPY-READY VESSEL POSITION</div>
+      <div class="copyline" id="topCopyLine">Vessel name | MMSI | Latitude | Longitude |</div>
+    </div>
+    <div class="quick-actions">
+      <button class="primary" id="topCopyPositionBtn">COPY POSITION LINE</button>
+      <a class="linkbtn primary" href="https://www.inmarsat.com/customer-service/ships-directory/" target="_blank" rel="noopener noreferrer" title="Open Inmarsat Ships Directory in a new tab">OPEN INMARSAT SHIPS DIRECTORY ↗</a>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section>
+      <div class="panel">
+        <div class="bar"><span>01 // SEARCH INPUT</span><span>INPUT</span></div>
+        <div class="body">
+          <p class="prompt">PS C:\VESSEL-CMD&gt; search-vessel</p>
+          <div class="hint">Search by MMSI only. Enter the vessel's 9-digit Maritime Mobile Service Identity.</div>
+          <label for="mmsi">MMSI // 9 DIGITS</label>
+          <input id="mmsi" inputmode="numeric" maxlength="9" placeholder="e.g. 367479990">
+          <div class="actions">
+            <button class="primary" id="searchBtn">▶ EXECUTE LOOKUP</button>
+            <button id="clearBtn">CLEAR</button>
+          </div>
+          <div id="message" class="notice" role="status">READY. AIS lookup uses the public Open Waters API. Network coverage and report age vary by vessel.</div>
+        </div>
+      </div>
+
+
+    </section>
+
+    <section>
+      <div class="panel">
+        <div class="bar"><span>03 // VESSEL IDENTIFICATION</span><span id="resultTag">NO RESULT</span></div>
+        <div class="body">
+          <div class="kv">
+            <div class="k">VESSEL NAME</div><div class="v" id="vName">—</div>
+            <div class="k">MMSI</div><div class="v" id="vMmsi">—</div>
+            <div class="k">IMO</div><div class="v" id="vImo">—</div>
+            <div class="k">CALL SIGN</div><div class="v" id="vCall">—</div>
+            <div class="k">FLAG</div><div class="v" id="vFlag">—</div>
+            <div class="k">VESSEL TYPE</div><div class="v" id="vType">—</div>
+            <div class="k">LAST AIS REPORT (UTC)</div><div class="v" id="vSeen">—</div>
+            <div class="k">LAST UPDATE AGE</div><div class="v" id="vAge">—</div>
+          </div>
+          <div class="notice" id="matchNote">No vessel selected. Results will appear here.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="bar"><span>04 // LAST REPORTED POSITION</span><span>AIS DATA</span></div>
+        <div class="body">
+          <div class="kv">
+            <div class="k">LATITUDE</div><div class="v" id="vLat">—</div>
+            <div class="k">LONGITUDE</div><div class="v" id="vLon">—</div>
+            <div class="k">POSITION DATA SOURCE</div><div class="v" id="vSource">—</div>
+            <div class="k">RECEIVER / FEED</div><div class="v" id="vFeed">—</div>
+            <div class="k">SPEED OVER GROUND</div><div class="v" id="vSog">—</div>
+            <div class="k">COURSE OVER GROUND</div><div class="v" id="vCog">—</div>
+            <div class="k">NAVIGATION STATUS</div><div class="v" id="vNav">—</div>
+            <div class="k">DESTINATION</div><div class="v" id="vDest">—</div>
+          </div>
+          <div class="section-title" style="margin-top:18px">COPY-READY POSITION STRING</div>
+          <div class="copyline" id="copyLine">Vessel name | MMSI | Latitude | Longitude |</div>
+          <div class="actions"><button class="primary" id="copyPositionBtn">COPY POSITION LINE</button><button id="copyCsvBtn">COPY CSV ROW</button></div>
+          <div class="small" style="margin-top:9px">Coordinates are copied as decimal degrees. All report timestamps are displayed in UTC. The age is calculated from the AIS position timestamp, not from when this page was opened.</div>
+        </div>
+      </div>
+
+      <div class="panel cable-panel">
+        <div class="bar"><span>05 // NEAREST SUBSEA CABLES</span><span id="cableTag">WAITING FOR POSITION</span></div>
+        <div class="body">
+          <div class="hint">Calculates the three closest mapped cable routes to the vessel's latest AIS coordinates.</div>
+          <div id="cableResults" class="notice">Run a vessel lookup to calculate nearby submarine cable routes.</div>
+          <div class="small" style="margin-top:9px">DISTANCE = approximate distance from the AIS point to the nearest segment of each mapped route. Route data is schematic, not surveyed cable-lay coordinates; use this for situational reference only, not navigation, seabed proximity, or cable-protection decisions.</div>
+          <div class="small" style="margin-top:7px">DATASET: TeleGeography Submarine Cable Map via the JesseCallahanBryant/undersea-cables public GeoJSON mirror. The dataset is refreshed periodically; the browser fetches the route file when needed.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="bar"><span>07 // REFERENCE SOURCES</span><span>OPEN LINKS</span></div>
+        <div class="body">
+          <div class="links">
+            <a class="linkbtn" href="https://openwaters.io/ais/vessels" target="_blank" rel="noopener">OPEN WATERS MAP ↗</a>
+            <a class="linkbtn" href="https://www.submarinecablemap.com/" target="_blank" rel="noopener">TELEGEOGRAPHY CABLE MAP ↗</a>
+            <a class="linkbtn" href="https://github.com/JesseCallahanBryant/undersea-cables" target="_blank" rel="noopener">CABLE GEOJSON DATA ↗</a>
+            <a class="linkbtn" href="https://www.equasis.org/" target="_blank" rel="noopener">EQUASIS ↗</a>
+            <a class="linkbtn" href="https://gisis.imo.org/Public/Default.aspx" target="_blank" rel="noopener">IMO GISIS ↗</a>
+            <a class="linkbtn primary" href="https://www.inmarsat.com/customer-service/ships-directory/" target="_blank" rel="noopener noreferrer">INMARSAT SHIPS DIRECTORY ↗</a>
+          </div>
+          <div class="small" style="margin-top:9px">Use the Inmarsat Ships Directory for manual vessel contact-number searches. It opens in a new tab and is not automatically queried by VESSEL-CMD.</div>
+          <div class="notice">POSITION SOURCE: Open Waters AIS supplies the coordinates and AIS report time. The receiver/feed attribution is shown above when the API provides it. Equasis is for manual vessel, owner and manager research; it is not the source of these live coordinates. MarineTraffic is a separate AIS provider and may show different positions or report times.</div>
+          <details style="margin-top:13px"><summary class="section-title" style="cursor:pointer">RAW API RESPONSE / DEBUG</summary><pre id="raw">No response yet.</pre></details>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="footer">VESSEL-CMD // NOT FOR NAVIGATIONAL USE // AIS REPORTS MAY BE DELAYED, INCOMPLETE OR INCORRECT</div>
+</div>
 <script>
-const vessels=[
-{name:"MV BLUE HORIZON",mmsi:"232004081",type:"Cargo vessel",cable:"Northstar Link",distance:.32,speed:2.1,course:"084°",risk:"Critical",score:92,status:"Under way",lat:"53.13425",lon:"1.53010",update:"23:31:08 UTC",flag:"Malta / Cargo",reason:"Proximity alert: vessel is inside the illustrative 500 m critical monitoring band. This is an indicator for review, not proof of suspicious activity."},
-{name:"OCEAN PIONEER",mmsi:"636019876",type:"Offshore support",cable:"Pacific Gateway",distance:.78,speed:1.2,course:"112°",risk:"High",score:76,status:"Under way",lat:"51.88210",lon:"2.19440",update:"23:18:42 UTC",flag:"Liberia / Support",reason:"Vessel is within the illustrative 1 km high-monitoring band and reporting low speed. Check operational context and movement history."},
-{name:"SEA MERIDIAN",mmsi:"477123400",type:"Tanker",cable:"Northstar Link",distance:2.40,speed:8.4,course:"265°",risk:"Watch",score:48,status:"Under way",lat:"52.99400",lon:"1.72100",update:"22:54:11 UTC",flag:"Hong Kong / Tanker",reason:"Vessel is within the illustrative 3 km watch band. Continue monitoring for changes in distance, speed and course."},
-{name:"PACIFIC TRADER",mmsi:"563008900",type:"Container vessel",cable:"Coral Sea Express",distance:4.20,speed:14.6,course:"191°",risk:"Low",score:18,status:"Under way",lat:"-18.22000",lon:"153.11000",update:"22:48:03 UTC",flag:"Singapore / Container",reason:"No elevated proximity indicator in this sample. Continue routine monitoring."}
-];
-let selected=0;const $=id=>document.getElementById(id);
-function render(){const cable=$("cableSelect").value,risk=$("riskFilter").value;const list=vessels.map((v,i)=>({...v,i})).filter(v=>(cable==="all"||v.cable.toLowerCase().startsWith(cable))&&(risk==="all"||v.risk===risk));$("vesselRows").innerHTML=list.map(v=>'<tr class="'+(v.i===selected?'selected':'')+'" onclick="selectVessel('+v.i+')"><td><span class="vessel-name">'+v.name+'</span><span class="secondary">MMSI '+v.mmsi+'</span></td><td>'+v.cable+'</td><td>'+v.distance.toFixed(2)+' km</td><td>'+v.speed.toFixed(1)+' kn</td><td><span class="status '+v.risk.toLowerCase()+'">'+v.risk+'</span></td></tr>').join("")||'<tr><td colspan="5" style="color:#8ea4b8;text-align:center;padding:20px">No vessels match these filters.</td></tr>';$("resultCount").textContent=list.length+" RESULTS";$("vesselCount").textContent=list.length;$("criticalCount").textContent=list.filter(v=>v.risk==="Critical").length;$("highCount").textContent=list.filter(v=>v.risk==="High").length}
-function selectVessel(i){selected=i;const v=vessels[i];$("detailName").textContent=v.name;$("detailMmsi").textContent="MMSI "+v.mmsi+" · "+v.type;$("detailRisk").textContent=v.risk.toUpperCase();$("detailRisk").className="status "+v.risk.toLowerCase();$("riskFill").style.width=v.score+"%";$("riskScore").textContent="Illustrative risk indicator: "+v.score+" / 100";$("detailCable").textContent=v.cable;$("detailDistance").textContent=v.distance.toFixed(2)+" km";$("detailSpeed").textContent=v.speed.toFixed(1)+" kn / "+v.course;$("detailStatus").textContent=v.status;$("detailLat").textContent=v.lat;$("detailLon").textContent=v.lon;$("detailUpdate").textContent=v.update;$("detailFlag").textContent=v.flag;$("detailReason").textContent=v.reason;render()}
-function resetFilters(){$("cableSelect").value="all";$("riskFilter").value="all";render()}
-$("cableSelect").addEventListener("change",render);$("riskFilter").addEventListener("change",render);
-function updateClock(){$("clock").textContent=new Date().toISOString().slice(11,19)+" UTC"}updateClock();setInterval(updateClock,1000);render();selectVessel(0);
-</script></body></html>
+const API = "https://ais.openwaters.io/v1/vessels/";
+const $ = id => document.getElementById(id);
+let current = null;
+const val = (x) => x === undefined || x === null || x === "" ? "—" : String(x);
+const safe = (x) => x === undefined || x === null ? "" : String(x);
+function setText(id, value){ $(id).textContent = val(value); }
+function showMessage(text, type=""){ $("message").textContent=text; $("message").className="notice "+type; }
+function clearResults(){
+  ["vName","vMmsi","vImo","vCall","vFlag","vType","vSeen","vAge","vLat","vLon","vSource","vFeed","vSog","vCog","vNav","vDest"].forEach(id=>setText(id,"—"));
+  $("cableTag").textContent="WAITING FOR POSITION";
+  $("cableResults").textContent="Run a vessel lookup to calculate nearby submarine cable routes.";
+  $("cableResults").className="notice";
+  $("copyLine").textContent="Vessel name | MMSI | Latitude | Longitude |";
+  $("topCopyLine").textContent="Vessel name | MMSI | Latitude | Longitude |";
+  $("resultTag").textContent="NO RESULT"; $("matchNote").textContent="No vessel selected. Results will appear here.";
+  $("raw").textContent="No response yet."; current=null;
+}
+function featureFrom(data){
+  if(data && data.type==="Feature") return data;
+  if(data && Array.isArray(data.features) && data.features.length) return data.features[0];
+  return null;
+}
+async function getVessel(identifier){
+  const response = await fetch(API + encodeURIComponent(identifier), {
+    headers: {"Accept":"application/geo+json, application/json"}
+  });
+  let data;
+  try { data = await response.json(); } catch { throw new Error("The AIS service returned a non-JSON response (HTTP "+response.status+")."); }
+  if(response.status===300){
+    const e = new Error("The AIS service returned multiple matching vessel records. Check the raw response and verify the MMSI.");
+    e.data=data; throw e;
+  }
+  if(!response.ok) {
+    const e = new Error((data && (data.message || data.error)) || ("AIS lookup failed (HTTP "+response.status+")."));
+    e.data=data; throw e;
+  }
+  const feature=featureFrom(data);
+  if(!feature) { const e=new Error("No vessel record was returned for this identifier."); e.data=data; throw e; }
+  return {feature, data, contentLocation:response.headers.get("Content-Location")};
+}
+function relativeAge(date){
+  const seconds=Math.max(0,Math.floor((Date.now()-date.getTime())/1000));
+  if(seconds<60) return seconds+" sec"+(seconds===1?"":"s")+" ago";
+  const minutes=Math.floor(seconds/60);
+  if(minutes<60) return minutes+" min"+(minutes===1?"":"s")+" ago";
+  const hours=Math.floor(minutes/60);
+  if(hours<24) return hours+" hr"+(hours===1?"":"s")+" ago";
+  const days=Math.floor(hours/24);
+  return days+" day"+(days===1?"":"s")+" ago";
+}
+const CABLE_GEOJSON_URL = "https://raw.githubusercontent.com/JesseCallahanBryant/undersea-cables/main/data/cable-geo.json";
+let cableGeoPromise = null;
+function cableName(props){
+  return props.name || props.cable_name || props.system || props.title || props.slug || "Unnamed cable";
+}
+function cableIsPlanned(props){
+  return props.is_planned === true || String(props.status || "").toLowerCase().includes("planned");
+}
+function pointSegmentDistanceKm(lat, lon, a, b){
+  // Local equirectangular projection is sufficiently accurate for short route segments.
+  const rad=Math.PI/180, meanLat=lat*rad;
+  const sx=111.32*Math.cos(meanLat), sy=110.574;
+  const ax=(a[0]-lon)*sx, ay=(a[1]-lat)*sy;
+  const bx=(b[0]-lon)*sx, by=(b[1]-lat)*sy;
+  const dx=bx-ax, dy=by-ay;
+  const denom=dx*dx+dy*dy;
+  const t=denom ? Math.max(0,Math.min(1,(-ax*dx-ay*dy)/denom)) : 0;
+  return Math.hypot(ax+t*dx,ay+t*dy);
+}
+function geometryDistanceKm(geometry, lat, lon){
+  if(!geometry) return Infinity;
+  const lines=geometry.type==="LineString" ? [geometry.coordinates] :
+    geometry.type==="MultiLineString" ? geometry.coordinates : [];
+  let best=Infinity;
+  for(const line of lines){
+    for(let i=1;i<line.length;i++){
+      const a=line[i-1], b=line[i];
+      if(!Array.isArray(a)||!Array.isArray(b)) continue;
+      best=Math.min(best,pointSegmentDistanceKm(lat,lon,a,b));
+    }
+  }
+  return best;
+}
+async function loadCableGeo(){
+  if(!cableGeoPromise){
+    cableGeoPromise=fetch(CABLE_GEOJSON_URL,{headers:{"Accept":"application/geo+json, application/json"}})
+      .then(async response=>{
+        if(!response.ok) throw new Error("Cable route dataset unavailable (HTTP "+response.status+").");
+        const data=await response.json();
+        if(!Array.isArray(data.features)) throw new Error("Cable dataset format was not recognized.");
+        return data.features;
+      }).catch(error=>{cableGeoPromise=null;throw error;});
+  }
+  return cableGeoPromise;
+}
+async function showNearestCables(lat,lon){
+  $("cableTag").textContent="CALCULATING...";
+  $("cableResults").textContent="LOADING GLOBAL SUBSEA CABLE ROUTES...";
+  $("cableResults").className="notice";
+  if(!Number.isFinite(Number(lat))||!Number.isFinite(Number(lon))){
+    $("cableTag").textContent="NO COORDINATES";
+    $("cableResults").textContent="The AIS record did not include usable coordinates.";
+    return;
+  }
+  try{
+    const features=await loadCableGeo();
+    const nearest=features.map(f=>{
+      const props=f.properties||{};
+      return {name:cableName(props),distance:geometryDistanceKm(f.geometry,Number(lat),Number(lon)),props,planned:cableIsPlanned(props)};
+    }).filter(x=>Number.isFinite(x.distance)&&!x.planned)
+      .sort((a,b)=>a.distance-b.distance).slice(0,3);
+    if(!nearest.length) throw new Error("No active cable routes with usable geometry were found.");
+    $("cableResults").innerHTML="";
+    nearest.forEach((item,index)=>{
+      const row=document.createElement("div");
+      row.style.cssText="padding:6px 0;border-bottom:1px solid #24412d";
+      const title=document.createElement("div");
+      title.style.cssText="color:#b6ffc8;font-weight:bold;font-size:12px";
+      title.textContent=(index+1)+". "+item.name;
+      const meta=document.createElement("div");
+      meta.className="small";
+      const km=item.distance<1 ? (item.distance*1000).toFixed(0)+" m" : item.distance.toFixed(1)+" km";
+      const owners=item.props.owners ? " | Owners: "+item.props.owners : "";
+      const rfs=item.props.rfs || item.props.rfs_year;
+      meta.textContent="Approx. mapped-route distance: "+km+(rfs?" | RFS: "+rfs:"")+owners;
+      row.append(title,meta);
+      $("cableResults").appendChild(row);
+    });
+    $("cableTag").textContent="3 ACTIVE ROUTES FOUND";
+    const note=document.createElement("div");
+    note.className="small";
+    note.style.marginTop="9px";
+    note.textContent="Nearest-route ranking uses the AIS coordinates above and the downloaded GeoJSON. Distances are approximate because the source map deliberately stylizes cable paths.";
+    $("cableResults").appendChild(note);
+    $("cableResults").className="notice ok";
+  }catch(error){
+    $("cableTag").textContent="DATA UNAVAILABLE";
+    $("cableResults").textContent=error.message+" Check the cable dataset link below or try again later.";
+    $("cableResults").className="notice error";
+  }
+}
+function render(feature, raw, requestedMmsi){
+  const p=feature.properties || {};
+  const part=p.particulars || {};
+  const coords=feature.geometry && feature.geometry.coordinates;
+  const lon=Array.isArray(coords) ? coords[0] : null;
+  const lat=Array.isArray(coords) ? coords[1] : null;
+  const name=p.name || p.vessel_name || part.name;
+  const mmsi=p.mmsi || feature.id;
+  const imo=p.imo || part.imo;
+  const call=p.callsign || p.call_sign || part.callsign || part.call_sign;
+  const flag=p.flag || part.flag;
+  const type=p.ship_type || p.type_name || part.ship_type || part.type || p.type;
+  const seen=p.seen || p.last_seen || p.timestamp || p.position_time;
+  const sourceName=(raw && raw.attribution && (raw.attribution.udp || raw.attribution.kystverket || raw.attribution.digitraffic || raw.attribution.station)) || "Open Waters AIS";
+  const feed=p.source || p.station || (raw && raw.attribution ? Object.entries(raw.attribution).map(([k,v])=>k+": "+v).join("; ") : null);
+  setText("vName",name); setText("vMmsi",mmsi); setText("vImo",imo);
+  setText("vCall",call); setText("vFlag",flag); setText("vType",type);
+  const seenDate=seen ? new Date(seen) : null;
+  const validSeen=seenDate && !Number.isNaN(seenDate.getTime());
+  const utcStamp=validSeen ? seenDate.toLocaleString("en-GB",{timeZone:"UTC",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})+" UTC" : "Timestamp not supplied";
+  setText("vSeen",utcStamp);
+  setText("vAge",validSeen ? relativeAge(seenDate) : "Unknown");
+  setText("vLat",lat); setText("vLon",lon);
+  setText("vSource",sourceName); setText("vFeed",feed);
+  setText("vSog",p.sog===undefined ? null : p.sog+" kn");
+  setText("vCog",p.cog===undefined ? null : p.cog+"°");
+  setText("vNav",p.nav_description || p.nav_status || p.navigation_status);
+  setText("vDest",p.destination || part.destination);
+  const line=[safe(name),safe(mmsi),"Latitude "+(lat===null?"":safe(lat)),"Longitude "+(lon===null?"":safe(lon))].join(" | ")+" |";
+  $("copyLine").textContent=line;
+  $("topCopyLine").textContent=line;
+  $("resultTag").textContent="RECORD FOUND";
+  let note="Record returned by Open Waters AIS. Verify the report timestamp before using the coordinates.";
+  if(requestedMmsi && String(mmsi)!==requestedMmsi) note+=" MMSI does not match the supplied MMSI.";
+  $("matchNote").textContent=note;
+  $("matchNote").className="notice "+((requestedMmsi && String(mmsi)!==requestedMmsi)?"error":"ok");
+  $("raw").textContent=JSON.stringify(raw,null,2);
+  current={name:safe(name),mmsi:safe(mmsi),imo:safe(imo),inmarsat:"",ntlx:"",lat:safe(lat),lon:safe(lon),properties:p,raw};
+  showNearestCables(lat,lon);
+}
+async function search(){
+  const mmsi=$("mmsi").value.trim();
+  if(!mmsi){showMessage("ERROR: Enter a 9-digit MMSI number.","error");return;}
+  if(!/^\d{9}$/.test(mmsi)){showMessage("ERROR: MMSI must contain exactly 9 digits.","error");return;}
+  $("searchBtn").disabled=true; $("resultTag").textContent="QUERYING...";
+  showMessage("CONNECTING TO OPEN WATERS AIS API...",""); clearResults(); $("resultTag").textContent="QUERYING...";
+  try{
+    const result=await getVessel(mmsi);
+    render(result.feature,result.data,mmsi);
+    showMessage("LOOKUP COMPLETE. CHECK LAST AIS REPORT TIME AND VERIFY COMPANY DETAILS MANUALLY.","ok");
+  }catch(e){
+    $("resultTag").textContent="LOOKUP FAILED";
+    $("matchNote").textContent=e.message;
+    $("matchNote").className="notice error";
+    $("raw").textContent=e.data ? JSON.stringify(e.data,null,2) : e.stack || e.message;
+    showMessage("ERROR: "+e.message+" Open the AIS source link below or check the MMSI and try again.","error");
+  }finally{$("searchBtn").disabled=false;}
+}
+async function copyText(text, label){
+  try{await navigator.clipboard.writeText(text);showMessage(label+" COPIED TO CLIPBOARD.","ok");}
+  catch{showMessage("Clipboard access was blocked by the browser. Select and copy the text manually.","error");}
+}
+$("searchBtn").addEventListener("click",search);
+$("clearBtn").addEventListener("click",()=>{$("mmsi").value="";clearResults();showMessage("INPUTS CLEARED. READY.","");});
+$("copyPositionBtn").addEventListener("click",()=>copyText($("copyLine").textContent,"POSITION LINE"));
+$("topCopyPositionBtn").addEventListener("click",()=>copyText($("topCopyLine").textContent,"POSITION LINE"));
+$("copyCsvBtn").addEventListener("click",()=>copyText([current?.name||"Vessel name",current?.mmsi||"MMSI",current?.lat||"Latitude",current?.lon||"Longitude"].join(","),"CSV ROW"));
+$("mmsi").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
+</script>
+</body>
+</html>
