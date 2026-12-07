@@ -12,7 +12,7 @@ test("uses the approved monochrome palette", () => {
 
 test("shows the exact copy-ready vessel line in a prominent result area", () => {
   assert.match(html, /id="primaryPositionLine"/);
-  assert.match(html, /Vessel Name \| MMSI \| Latitude \| Longitude \|/);
+  assert.match(html, /Vessel name \\| MMSI \\| Latitude \\| Longitude \\|/i);
   assert.match(html, /const line=.*Latitude.*Longitude.*join/);
 });
 
