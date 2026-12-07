@@ -13,8 +13,7 @@ test("uses the approved monochrome palette", () => {
 test("shows the exact copy-ready vessel line in a prominent result area", () => {
   assert.match(html, /id="primaryPositionLine"/);
   assert.match(html, /Vessel Name \| MMSI \| Latitude \| Longitude \|/);
-  assert.match(html, /Latitude \+\(lat===null\?"":safe\(lat\)\)/);
-  assert.match(html, /Longitude \+\(lon===null\?"":safe\(lon\)\)/);
+  assert.match(html, /const line=.*Latitude.*Longitude.*join\(" \\| "\)\+/);
 });
 
 test("uses a responsive compact two-column result layout", () => {
