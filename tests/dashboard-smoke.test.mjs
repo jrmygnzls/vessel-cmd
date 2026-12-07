@@ -26,7 +26,7 @@ test("uses a responsive compact two-column result layout", () => {
 test("includes identity, ownership, particulars and communication panels", () => {
   for (const label of [
     "VESSEL IDENTITY",
-    "OWNERSHIP & MANAGEMENT",
+    "OWNERSHIP &amp; MANAGEMENT",
     "VESSEL PARTICULARS",
     "COMMUNICATION DETAILS"
   ]) assert.ok(html.includes(label), `missing panel: ${label}`);
