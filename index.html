@@ -12,7 +12,7 @@
 .results-grid{display:grid;grid-template-columns:minmax(280px,.88fr) minmax(0,1.35fr);gap:9px;align-items:start}.panel{border:1px solid var(--line);background:linear-gradient(180deg,#202428,#191d20);box-shadow:0 10px 35px #0005;border-radius:5px;overflow:hidden;margin-bottom:7px}.bar{padding:7px 10px;background:#292e32;border-bottom:1px solid var(--line);color:var(--green);font-size:11px;letter-spacing:1.4px;display:flex;justify-content:space-between}.body{padding:8px}.prompt{color:var(--green);margin:0 0 7px}.hint{font-size:10px;color:var(--muted);margin:3px 0 6px}
 label{display:block;color:var(--muted);font-size:10px;margin:8px 0 4px;letter-spacing:.6px}input,textarea{width:100%;background:#111416;border:1px solid #555b60;border-radius:4px;padding:8px;color:var(--green2);font:inherit;outline:none}input:focus,textarea:focus{border-color:#c7cbd0;box-shadow:0 0 0 2px #c7cbd020}input::placeholder,textarea::placeholder{color:#496a52}
 .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}button,.linkbtn{border:1px solid #666d72;background:#292e32;color:var(--green);font:inherit;font-size:11px;padding:7px 10px;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block}button:hover,.linkbtn:hover{background:#363c41;border-color:#c4c9cd}button.primary{background:#d9dcdf;color:#171a1c;border-color:#d9dcdf}button:disabled{opacity:.45;cursor:wait}
-.kv{display:grid;grid-template-columns:145px 1fr;gap:5px 9px}.k{color:var(--muted);font-size:11px}.v{color:#e0ffe7;overflow-wrap:anywhere}.empty{color:#65816b}.notice{border:1px solid #66502c;background:#211a0e;color:var(--amber);padding:10px;border-radius:4px;font-size:11px;margin-top:12px}.error{border-color:#653737;background:#211010;color:var(--red)}.ok{border-color:#285b38;background:#102015;color:var(--green2)}
+.kv{display:grid;grid-template-columns:145px 1fr;gap:5px 9px}.k{color:var(--muted);font-size:11px}.v{color:#e0ffe7;overflow-wrap:anywhere}.empty{color:#65816b}.notice{border:1px solid #555b60;background:#24292d;color:#d5d8da;padding:10px;border-radius:4px;font-size:11px;margin-top:12px}.error{border-color:#777;background:#2b2d30;color:#f0caca}.ok{border-color:#666;background:#282c30;color:#e5e7e9}
 .quick-access{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid #555b60;background:linear-gradient(90deg,#24292d,#1b1f22);padding:9px;border-radius:5px;margin:0 0 8px;box-shadow:0 8px 25px #0005}.quick-access .quick-label{font-size:10px;color:var(--muted);letter-spacing:1.2px;margin-bottom:5px}.quick-access .copyline{margin:0;font-size:13px;font-weight:bold;color:#f2f2f2;border-color:#646b70;background:#111416}.quick-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.quick-actions .linkbtn{white-space:nowrap}.copyline{background:#111416;border:1px dashed #646b70;padding:6px;color:var(--green2);overflow-wrap:anywhere;margin:7px 0;font-size:12px}.section-title{font-size:11px;color:var(--green);letter-spacing:1px;margin:2px 0 8px}.small{font-size:11px;color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.links{display:flex;flex-wrap:wrap;gap:8px}.footer{color:#58705e;text-align:center;font-size:10px;margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
 .cable-panel{border-color:#555b60;box-shadow:0 8px 24px #0005}.cable-panel .bar{background:#292e32;color:#f2f2f2}.cable-panel .body{padding:7px 9px}.cable-panel #cableResults{margin-top:5px;padding:7px 9px}.cable-panel #cableTag{color:#f2f2f2;font-weight:bold}.cable-panel .small{font-size:10px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111416;padding:12px;border:1px solid #45494d;border-radius:4px;color:#d1d5d8;font-size:11px;max-height:220px;overflow:auto}
@@ -179,7 +179,6 @@ function clearResults(){
   $("cableResults").className="notice";
   $("copyLine").textContent="Vessel name | MMSI | Latitude | Longitude |";
   $("primaryPositionLine").textContent="Vessel name | MMSI | Latitude | Longitude |";
-  $("topCopyLine").textContent="Vessel name | MMSI | Latitude | Longitude |";
   $("resultTag").textContent="NO RESULT"; $("matchNote").textContent="No vessel selected. Results will appear here.";
   $("raw").textContent="No response yet."; current=null;
 }
@@ -281,9 +280,9 @@ async function showNearestCables(lat,lon){
     $("cableResults").innerHTML="";
     nearest.forEach((item,index)=>{
       const row=document.createElement("div");
-      row.style.cssText="padding:6px 0;border-bottom:1px solid #24412d";
+      row.style.cssText="padding:6px 0;border-bottom:1px solid #45494d";
       const title=document.createElement("div");
-      title.style.cssText="color:#b6ffc8;font-weight:bold;font-size:12px";
+      title.style.cssText="color:#f2f2f2;font-weight:bold;font-size:12px";
       title.textContent=(index+1)+". "+item.name;
       const meta=document.createElement("div");
       meta.className="small";
@@ -354,7 +353,6 @@ function render(feature, raw, requestedMmsi){
   const line=[safe(name),safe(mmsi),"Latitude "+(lat===null?"":safe(lat)),"Longitude "+(lon===null?"":safe(lon))].join(" | ")+" |";
   $("copyLine").textContent=line;
   $("primaryPositionLine").textContent=line;
-  $("topCopyLine").textContent=line;
   $("resultTag").textContent="RECORD FOUND";
   let note="Record returned by Open Waters AIS. Verify the report timestamp before using the coordinates.";
   if(requestedMmsi && String(mmsi)!==requestedMmsi) note+=" MMSI does not match the supplied MMSI.";
@@ -389,7 +387,7 @@ async function copyText(text, label){
 $("searchBtn").addEventListener("click",search);
 $("clearBtn").addEventListener("click",()=>{$("mmsi").value="";clearResults();showMessage("INPUTS CLEARED. READY.","");});
 $("copyPositionBtn").addEventListener("click",()=>copyText($("copyLine").textContent,"POSITION LINE"));
-$("topCopyPositionBtn").addEventListener("click",()=>copyText($("topCopyLine").textContent,"POSITION LINE"));
+$("topCopyPositionBtn").addEventListener("click",()=>copyText($("primaryPositionLine").textContent,"POSITION LINE"));
 $("copyCsvBtn").addEventListener("click",()=>copyText([current?.name||"Vessel name",current?.mmsi||"MMSI",current?.lat||"Latitude",current?.lon||"Longitude"].join(","),"CSV ROW"));
 $("mmsi").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
 </script>
