@@ -3,26 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080d0a">
+<meta name="theme-color" content="#101214">
 <title>VESSEL-CMD // AIS TERMINAL</title>
 <style>
-:root{--bg:#080d0a;--panel:#0d1510;--panel2:#101c14;--line:#24412d;--green:#72f59a;--green2:#b6ffc8;--muted:#83a58d;--amber:#ffc66d;--red:#ff7777;--cyan:#80dfff;--font:Consolas,"Cascadia Code","Courier New",monospace}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#14271a 0%,var(--bg) 55%);color:var(--green2);font-family:var(--font);font-size:12px;line-height:1.32}
-.wrap{max-width:1200px;margin:auto;padding:9px 10px 18px}.top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 0 7px;margin-bottom:8px}.brand{font-size:17px;font-weight:bold;letter-spacing:2px;color:var(--green)}.sub{color:var(--muted);font-size:11px;letter-spacing:1.2px}.status{color:var(--green);font-size:11px}.led{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 10px var(--green);margin-right:7px}
-.grid{display:grid;grid-template-columns:minmax(230px,.72fr) minmax(0,1.5fr);gap:8px}.panel{border:1px solid var(--line);background:linear-gradient(180deg,rgba(15,27,18,.96),rgba(9,16,11,.96));box-shadow:0 10px 35px #0005;border-radius:5px;overflow:hidden;margin-bottom:7px}.bar{padding:7px 10px;background:#132319;border-bottom:1px solid var(--line);color:var(--green);font-size:11px;letter-spacing:1.4px;display:flex;justify-content:space-between}.body{padding:8px}.prompt{color:var(--green);margin:0 0 7px}.hint{font-size:10px;color:var(--muted);margin:3px 0 6px}
-label{display:block;color:var(--muted);font-size:10px;margin:8px 0 4px;letter-spacing:.6px}input,textarea{width:100%;background:#050a07;border:1px solid #31553b;border-radius:4px;padding:8px;color:var(--green2);font:inherit;outline:none}input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 2px #72f59a20}input::placeholder,textarea::placeholder{color:#496a52}
-.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}button,.linkbtn{border:1px solid #477953;background:#14271a;color:var(--green);font:inherit;font-size:11px;padding:7px 10px;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block}button:hover,.linkbtn:hover{background:#1d3925;border-color:var(--green)}button.primary{background:#1d4629;color:#d5ffe0;border-color:var(--green)}button:disabled{opacity:.45;cursor:wait}
-.kv{display:grid;grid-template-columns:145px 1fr;gap:5px 9px}.k{color:var(--muted);font-size:11px}.v{color:#e0ffe7;overflow-wrap:anywhere}.empty{color:#65816b}.notice{border:1px solid #66502c;background:#211a0e;color:var(--amber);padding:10px;border-radius:4px;font-size:11px;margin-top:12px}.error{border-color:#653737;background:#211010;color:var(--red)}.ok{border-color:#285b38;background:#102015;color:var(--green2)}
-.quick-access{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--green);background:linear-gradient(90deg,#102418,#0b130d);padding:9px;border-radius:5px;margin:0 0 8px;box-shadow:0 8px 25px #0005}.quick-access .quick-label{font-size:10px;color:var(--muted);letter-spacing:1.2px;margin-bottom:5px}.quick-access .copyline{margin:0}.quick-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.quick-actions .linkbtn{white-space:nowrap}.copyline{background:#050a07;border:1px dashed #477953;padding:6px;color:var(--green2);overflow-wrap:anywhere;margin:7px 0;font-size:12px}.section-title{font-size:11px;color:var(--green);letter-spacing:1px;margin:2px 0 8px}.small{font-size:11px;color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.links{display:flex;flex-wrap:wrap;gap:8px}.footer{color:#58705e;text-align:center;font-size:10px;margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
-.cable-panel{border-color:#4a9b60;box-shadow:0 0 0 1px #4a9b6022,0 8px 24px #0005}.cable-panel .bar{background:#183522;color:#b6ffc8}.cable-panel .body{padding:7px 9px}.cable-panel #cableResults{margin-top:5px;padding:7px 9px}.cable-panel #cableTag{color:#b6ffc8;font-weight:bold}.cable-panel .small{font-size:10px}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#050a07;padding:12px;border:1px solid #1e3826;border-radius:4px;color:#a9dcb5;font-size:11px;max-height:220px;overflow:auto}
-@media(max-width:760px){.quick-access{grid-template-columns:1fr}.quick-actions{justify-content:flex-start}.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.kv{grid-template-columns:125px 1fr}.two{grid-template-columns:1fr}}
+:root{--bg:#101214;--panel:#202428;--panel2:#252a2e;--line:#45494d;--green:#f2f2f2;--green2:#e5e7e9;--muted:#92989d;--amber:#d6d0c4;--red:#e0a6a6;--cyan:#c4cbd0;--font:Consolas,"Cascadia Code","Courier New",monospace}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#171a1d 0%,var(--bg) 45%);color:var(--green2);font-family:var(--font);font-size:12px;line-height:1.32}
+.wrap{max-width:1200px;margin:auto;padding:9px 10px 18px}.top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 0 7px;margin-bottom:8px}.brand{font-size:17px;font-weight:bold;letter-spacing:2px;color:var(--green)}.sub{color:var(--muted);font-size:11px;letter-spacing:1.2px}.status{color:var(--green);font-size:11px}.led{display:inline-block;width:7px;height:7px;background:#c7cbd0;border-radius:50%;box-shadow:0 0 6px #c7cbd0;margin-right:7px}
+.results-grid{display:grid;grid-template-columns:minmax(280px,.88fr) minmax(0,1.35fr);gap:9px;align-items:start}.panel{border:1px solid var(--line);background:linear-gradient(180deg,#202428,#191d20);box-shadow:0 10px 35px #0005;border-radius:5px;overflow:hidden;margin-bottom:7px}.bar{padding:7px 10px;background:#292e32;border-bottom:1px solid var(--line);color:var(--green);font-size:11px;letter-spacing:1.4px;display:flex;justify-content:space-between}.body{padding:8px}.prompt{color:var(--green);margin:0 0 7px}.hint{font-size:10px;color:var(--muted);margin:3px 0 6px}
+label{display:block;color:var(--muted);font-size:10px;margin:8px 0 4px;letter-spacing:.6px}input,textarea{width:100%;background:#111416;border:1px solid #555b60;border-radius:4px;padding:8px;color:var(--green2);font:inherit;outline:none}input:focus,textarea:focus{border-color:#c7cbd0;box-shadow:0 0 0 2px #c7cbd020}input::placeholder,textarea::placeholder{color:#747b80}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}button,.linkbtn{border:1px solid #666d72;background:#292e32;color:var(--green);font:inherit;font-size:11px;padding:7px 10px;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block}button:hover,.linkbtn:hover{background:#363c41;border-color:#c4c9cd}button.primary{background:#d9dcdf;color:#171a1c;border-color:#d9dcdf}button:disabled{opacity:.45;cursor:wait}
+.kv{display:grid;grid-template-columns:145px 1fr;gap:5px 9px}.k{color:var(--muted);font-size:11px}.v{color:#e0e3e6;overflow-wrap:anywhere}.empty{color:#9aa0a5}.notice{border:1px solid #555b60;background:#24292d;color:#d5d8da;padding:10px;border-radius:4px;font-size:11px;margin-top:12px}.error{border-color:#777;background:#2b2d30;color:#f0caca}.ok{border-color:#666;background:#282c30;color:#e5e7e9}
+.quick-access{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid #555b60;background:linear-gradient(90deg,#24292d,#1b1f22);padding:9px;border-radius:5px;margin:0 0 8px;box-shadow:0 8px 25px #0005}.quick-access .quick-label{font-size:10px;color:var(--muted);letter-spacing:1.2px;margin-bottom:5px}.quick-access .copyline{margin:0;font-size:13px;font-weight:bold;color:#f2f2f2;border-color:#646b70;background:#111416}.quick-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.quick-actions .linkbtn{white-space:nowrap}.copyline{background:#111416;border:1px dashed #646b70;padding:6px;color:var(--green2);overflow-wrap:anywhere;margin:7px 0;font-size:12px}.section-title{font-size:11px;color:var(--green);letter-spacing:1px;margin:2px 0 8px}.small{font-size:11px;color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.links{display:flex;flex-wrap:wrap;gap:8px}.footer{color:#7f878d;text-align:center;font-size:10px;margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.cable-panel{border-color:#555b60;box-shadow:0 8px 24px #0005}.cable-panel .bar{background:#292e32;color:#f2f2f2}.cable-panel .body{padding:7px 9px}.cable-panel #cableResults{margin-top:5px;padding:7px 9px}.cable-panel #cableTag{color:#f2f2f2;font-weight:bold}.cable-panel .small{font-size:10px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111416;padding:12px;border:1px solid #45494d;border-radius:4px;color:#d1d5d8;font-size:11px;max-height:220px;overflow:auto}
+.details-panel .kv{grid-template-columns:125px minmax(0,1fr)}
+@media(max-width:760px){.quick-access{grid-template-columns:1fr}.quick-actions{justify-content:flex-start}.results-grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.kv{grid-template-columns:125px 1fr}.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div><div class="brand">VESSEL-CMD <span style="color:#6c8d73">//</span> AIS TERMINAL</div><div class="sub">MARITIME IDENTIFICATION &amp; POSITION LOOKUP</div></div>
+    <div><div class="brand">VESSEL-CMD <span style="color:#92989d">//</span> AIS TERMINAL</div><div class="sub">MARITIME IDENTIFICATION &amp; POSITION LOOKUP</div></div>
     <div class="actions" style="margin-top:0;align-items:center"><div class="status"><span class="led"></span>CLIENT READY // BROWSER MODE</div></div>
   </header>
 
@@ -33,7 +34,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#050a07;padding:12px;
   <section class="quick-access" aria-label="Quick access">
     <div>
       <div class="quick-label">QUICK ACCESS // COPY-READY VESSEL POSITION</div>
-      <div class="copyline" id="topCopyLine">Vessel name | MMSI | Latitude | Longitude |</div>
+      <div class="copyline" id="primaryPositionLine">Vessel name | MMSI | Latitude | Longitude |</div>
     </div>
     <div class="quick-actions">
       <button class="primary" id="topCopyPositionBtn">COPY POSITION LINE</button>
@@ -41,8 +42,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#050a07;padding:12px;
     </div>
   </section>
 
-  <div class="grid">
-    <section>
+  <div class="results-grid">
+    <section class="left-column">
       <div class="panel">
         <div class="bar"><span>01 // SEARCH INPUT</span><span>INPUT</span></div>
         <div class="body">
@@ -57,12 +58,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#050a07;padding:12px;
           <div id="message" class="notice" role="status">READY. AIS lookup uses the public Open Waters API. Network coverage and report age vary by vessel.</div>
         </div>
       </div>
-
-
-    </section>
-
-    <section>
-      <div class="panel">
+            <div class="panel">
         <div class="bar"><span>03 // VESSEL IDENTIFICATION</span><span id="resultTag">NO RESULT</span></div>
         <div class="body">
           <div class="kv">
@@ -79,8 +75,45 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#050a07;padding:12px;
         </div>
       </div>
 
+      <div class="panel details-panel">
+        <div class="bar"><span>04 // OWNERSHIP &amp; MANAGEMENT</span><span>PUBLIC RECORDS</span></div>
+        <div class="body"><div class="kv">
+          <div class="k">REGISTERED OWNER</div><div class="v" id="vOwner">NOT SUPPLIED</div>
+          <div class="k">BENEFICIAL OWNER</div><div class="v" id="vBeneficialOwner">NOT SUPPLIED</div>
+          <div class="k">SHIP MANAGER</div><div class="v" id="vManager">NOT SUPPLIED</div>
+          <div class="k">ISM MANAGER</div><div class="v" id="vIsmManager">NOT SUPPLIED</div>
+          <div class="k">OPERATOR</div><div class="v" id="vOperator">NOT SUPPLIED</div>
+        </div><div class="hint">Company details appear only when supplied in the AIS record. Use Equasis and IMO GISIS for manual verification.</div></div>
+      </div>
+      <div class="panel details-panel">
+        <div class="bar"><span>05 // VESSEL PARTICULARS</span><span>SHIP DATA</span></div>
+        <div class="body"><div class="kv">
+          <div class="k">YEAR BUILT</div><div class="v" id="vYearBuilt">NOT SUPPLIED</div>
+          <div class="k">GROSS TONNAGE</div><div class="v" id="vGrossTonnage">NOT SUPPLIED</div>
+          <div class="k">DEADWEIGHT</div><div class="v" id="vDeadweight">NOT SUPPLIED</div>
+          <div class="k">LENGTH</div><div class="v" id="vLength">NOT SUPPLIED</div>
+          <div class="k">BREADTH</div><div class="v" id="vBreadth">NOT SUPPLIED</div>
+          <div class="k">DRAFT</div><div class="v" id="vDraft">NOT SUPPLIED</div>
+          <div class="k">SHIPYARD</div><div class="v" id="vShipyard">NOT SUPPLIED</div>
+        </div></div>
+      </div>
+      <div class="panel details-panel">
+        <div class="bar"><span>06 // COMMUNICATION DETAILS</span><span>MANUAL VERIFY</span></div>
+        <div class="body"><div class="kv">
+          <div class="k">TELEX</div><div class="v" id="vTelex">NOT SUPPLIED / UNVERIFIED</div>
+          <div class="k">INMARSAT</div><div class="v" id="vInmarsat">NOT SUPPLIED</div>
+          <div class="k">SATELLITE PHONE</div><div class="v" id="vSatellitePhone">NOT SUPPLIED</div>
+          <div class="k">EMAIL / FAX</div><div class="v" id="vContact">NOT SUPPLIED</div>
+        </div><div class="hint">No communication number is inferred. Use the Inmarsat Ships Directory and official company records to verify missing details.</div></div>
+      </div>
+
+
+    </section>
+
+    <section class="right-column">
+
       <div class="panel">
-        <div class="bar"><span>04 // LAST REPORTED POSITION</span><span>AIS DATA</span></div>
+        <div class="bar"><span>07 // LAST REPORTED POSITION</span><span>AIS DATA</span></div>
         <div class="body">
           <div class="kv">
             <div class="k">LATITUDE</div><div class="v" id="vLat">—</div>
@@ -100,7 +133,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#050a07;padding:12px;
       </div>
 
       <div class="panel cable-panel">
-        <div class="bar"><span>05 // NEAREST SUBSEA CABLES</span><span id="cableTag">WAITING FOR POSITION</span></div>
+        <div class="bar"><span>08 // NEAREST SUBSEA CABLES</span><span id="cableTag">WAITING FOR POSITION</span></div>
         <div class="body">
           <div class="hint">Calculates the three closest mapped cable routes to the vessel's latest AIS coordinates.</div>
           <div id="cableResults" class="notice">Run a vessel lookup to calculate nearby submarine cable routes.</div>
@@ -110,7 +143,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#050a07;padding:12px;
       </div>
 
       <div class="panel">
-        <div class="bar"><span>07 // REFERENCE SOURCES</span><span>OPEN LINKS</span></div>
+        <div class="bar"><span>09 // REFERENCE SOURCES</span><span>OPEN LINKS</span></div>
         <div class="body">
           <div class="links">
             <a class="linkbtn" href="https://openwaters.io/ais/vessels" target="_blank" rel="noopener">OPEN WATERS MAP ↗</a>
@@ -136,14 +169,16 @@ let current = null;
 const val = (x) => x === undefined || x === null || x === "" ? "—" : String(x);
 const safe = (x) => x === undefined || x === null ? "" : String(x);
 function setText(id, value){ $(id).textContent = val(value); }
+function setDetail(id, value){ $(id).textContent = value===undefined || value===null || value==="" ? "NOT SUPPLIED" : String(value); }
 function showMessage(text, type=""){ $("message").textContent=text; $("message").className="notice "+type; }
 function clearResults(){
   ["vName","vMmsi","vImo","vCall","vFlag","vType","vSeen","vAge","vLat","vLon","vSource","vFeed","vSog","vCog","vNav","vDest"].forEach(id=>setText(id,"—"));
+  ["vOwner","vBeneficialOwner","vManager","vIsmManager","vOperator","vYearBuilt","vGrossTonnage","vDeadweight","vLength","vBreadth","vDraft","vShipyard","vTelex","vInmarsat","vSatellitePhone","vContact"].forEach(id=>setDetail(id,null));
   $("cableTag").textContent="WAITING FOR POSITION";
   $("cableResults").textContent="Run a vessel lookup to calculate nearby submarine cable routes.";
   $("cableResults").className="notice";
   $("copyLine").textContent="Vessel name | MMSI | Latitude | Longitude |";
-  $("topCopyLine").textContent="Vessel name | MMSI | Latitude | Longitude |";
+  $("primaryPositionLine").textContent="Vessel name | MMSI | Latitude | Longitude |";
   $("resultTag").textContent="NO RESULT"; $("matchNote").textContent="No vessel selected. Results will appear here.";
   $("raw").textContent="No response yet."; current=null;
 }
@@ -245,9 +280,9 @@ async function showNearestCables(lat,lon){
     $("cableResults").innerHTML="";
     nearest.forEach((item,index)=>{
       const row=document.createElement("div");
-      row.style.cssText="padding:6px 0;border-bottom:1px solid #24412d";
+      row.style.cssText="padding:6px 0;border-bottom:1px solid #45494d";
       const title=document.createElement("div");
-      title.style.cssText="color:#b6ffc8;font-weight:bold;font-size:12px";
+      title.style.cssText="color:#f2f2f2;font-weight:bold;font-size:12px";
       title.textContent=(index+1)+". "+item.name;
       const meta=document.createElement("div");
       meta.className="small";
@@ -299,9 +334,25 @@ function render(feature, raw, requestedMmsi){
   setText("vCog",p.cog===undefined ? null : p.cog+"°");
   setText("vNav",p.nav_description || p.nav_status || p.navigation_status);
   setText("vDest",p.destination || part.destination);
+  setDetail("vOwner",p.registered_owner || part.registered_owner || p.owner);
+  setDetail("vBeneficialOwner",p.beneficial_owner || part.beneficial_owner);
+  setDetail("vManager",p.ship_manager || part.ship_manager || p.manager);
+  setDetail("vIsmManager",p.ism_manager || part.ism_manager);
+  setDetail("vOperator",p.operator || part.operator);
+  setDetail("vYearBuilt",p.year_built || part.year_built || part.built);
+  setDetail("vGrossTonnage",p.gross_tonnage || part.gross_tonnage || part.gt);
+  setDetail("vDeadweight",p.deadweight || part.deadweight || part.dwt);
+  setDetail("vLength",p.length || part.length);
+  setDetail("vBreadth",p.breadth || part.breadth || part.beam);
+  setDetail("vDraft",p.draft || part.draft);
+  setDetail("vShipyard",p.shipyard || part.shipyard || part.builder);
+  setDetail("vTelex",p.telex || p.ntlx || part.telex || part.ntlx || "NOT SUPPLIED / UNVERIFIED");
+  setDetail("vInmarsat",p.inmarsat || part.inmarsat);
+  setDetail("vSatellitePhone",p.satellite_phone || part.satellite_phone || p.phone);
+  setDetail("vContact",[p.email || part.email,p.fax || part.fax].filter(Boolean).join(" / "));
   const line=[safe(name),safe(mmsi),"Latitude "+(lat===null?"":safe(lat)),"Longitude "+(lon===null?"":safe(lon))].join(" | ")+" |";
   $("copyLine").textContent=line;
-  $("topCopyLine").textContent=line;
+  $("primaryPositionLine").textContent=line;
   $("resultTag").textContent="RECORD FOUND";
   let note="Record returned by Open Waters AIS. Verify the report timestamp before using the coordinates.";
   if(requestedMmsi && String(mmsi)!==requestedMmsi) note+=" MMSI does not match the supplied MMSI.";
@@ -336,7 +387,7 @@ async function copyText(text, label){
 $("searchBtn").addEventListener("click",search);
 $("clearBtn").addEventListener("click",()=>{$("mmsi").value="";clearResults();showMessage("INPUTS CLEARED. READY.","");});
 $("copyPositionBtn").addEventListener("click",()=>copyText($("copyLine").textContent,"POSITION LINE"));
-$("topCopyPositionBtn").addEventListener("click",()=>copyText($("topCopyLine").textContent,"POSITION LINE"));
+$("topCopyPositionBtn").addEventListener("click",()=>copyText($("primaryPositionLine").textContent,"POSITION LINE"));
 $("copyCsvBtn").addEventListener("click",()=>copyText([current?.name||"Vessel name",current?.mmsi||"MMSI",current?.lat||"Latitude",current?.lon||"Longitude"].join(","),"CSV ROW"));
 $("mmsi").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
 </script>
