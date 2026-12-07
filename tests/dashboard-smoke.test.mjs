@@ -24,7 +24,7 @@ test("uses a responsive compact two-column result layout", () => {
 
 test("includes identity, ownership, particulars and communication panels", () => {
   for (const label of [
-    "VESSEL IDENTITY",
+    "VESSEL IDENTIFICATION",
     "OWNERSHIP &amp; MANAGEMENT",
     "VESSEL PARTICULARS",
     "COMMUNICATION DETAILS"
