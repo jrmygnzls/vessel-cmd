@@ -224,7 +224,7 @@ async function copy(id){try{await navigator.clipboard.writeText(outputText(id));
 document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>copy(b.dataset.copy)));
 $("copyBoth").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(outputText("formatOne")+"\n"+outputText("formatTwo"));$("message").textContent="BOTH FORMATS COPIED."}catch{$("message").textContent="Clipboard access unavailable."}});
 
-const PARAPHRASE_API_URL="https://vessel-cmd-gemini.jergonzales111.workers.dev";
+const PARAPHRASE_API_URL="https://vessel-cmd-gemini.jermygonzales111.workers.dev";
 $("paraphraseBtn").addEventListener("click",async()=>{
  const source=$("paraphraseInput").value.trim(),style=$("paraphraseStyle").value,btn=$("paraphraseBtn");
  if(!source){$("paraphraseStatus").textContent="Please paste text to paraphrase first.";return}
