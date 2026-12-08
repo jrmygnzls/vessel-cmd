@@ -7,7 +7,7 @@
 <title>VESSEL-CMD // INCIDENT REPORT</title>
 <style>
 :root{--bg:#101214;--panel:#202428;--panel2:#252a2e;--line:#45494d;--fg:#e5e7e9;--muted:#92989d;--white:#f2f2f2;--font:Consolas,"Cascadia Code","Courier New",monospace}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#171a1d 0%,var(--bg) 45%);color:var(--fg);font:12px/1.4 var(--font)}.wrap{max-width:1180px;margin:auto;padding:10px}.top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:10px}.brand{font-size:17px;font-weight:bold;letter-spacing:2px;color:var(--white)}.sub,.muted,.hint{color:var(--muted)}.sub{font-size:10px;letter-spacing:1.2px}.status{font-size:10px;color:var(--muted)}.led{display:inline-block;width:7px;height:7px;background:#c7cbd0;border-radius:50%;margin-right:7px;box-shadow:0 0 6px #c7cbd0}.panel{border:1px solid var(--line);background:linear-gradient(180deg,#202428,#191d20);border-radius:5px;overflow:hidden;margin-bottom:9px;box-shadow:0 8px 25px #0004}.bar{padding:7px 10px;background:#292e32;border-bottom:1px solid var(--line);color:var(--white);font-size:10px;letter-spacing:1.3px;display:flex;justify-content:space-between;gap:8px}.body{padding:10px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}.field.full{grid-column:1/-1}label{display:block;color:var(--muted);font-size:10px;letter-spacing:.7px;margin:0 0 4px}input,select{width:100%;min-width:0;background:#111416;border:1px solid #555b60;border-radius:4px;padding:9px;color:var(--fg);font:inherit;outline:none}input:focus,select:focus{border-color:#c7cbd0;box-shadow:0 0 0 2px #c7cbd020}input::placeholder{color:#747b80}select{color-scheme:dark}.hint{font-size:10px;margin-top:5px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}button,.link{border:1px solid #666d72;background:#292e32;color:var(--white);font:inherit;font-size:10px;padding:8px 11px;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block}button:hover,.link:hover{background:#363c41}button.primary,.link.primary{background:#d9dcdf;color:#171a1c;border-color:#d9dcdf}button:disabled{opacity:.5;cursor:wait}.outputs{display:grid;grid-template-columns:1fr 1fr;gap:9px}.output{border:1px dashed #646b70;background:#111416;border-radius:4px;padding:9px;min-height:55px;overflow-wrap:anywhere;color:#f2f2f2;font-size:12px}.editable-output{display:block;width:100%;min-height:55px;resize:vertical;font:inherit;line-height:1.4}.output-title{font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:6px}.copyrow{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:7px}.notice{border:1px solid #555b60;background:#24292d;padding:9px;border-radius:4px;color:#d5d8da;font-size:10px;margin-top:9px}.notice.error{color:#f0caca}.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:5px 10px}.k{color:var(--muted);font-size:10px}.v{overflow-wrap:anywhere;color:#e0e3e6}.section-title{color:var(--white);font-size:10px;letter-spacing:1px;margin:0 0 8px}.subgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.links{display:flex;flex-wrap:wrap;gap:7px}.footer{text-align:center;color:#7f878d;font-size:10px;border-top:1px solid var(--line);padding-top:12px;margin:18px 0 4px}@media(max-width:700px){.grid,.outputs,.subgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.kv{grid-template-columns:120px minmax(0,1fr)}}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#171a1d 0%,var(--bg) 45%);color:var(--fg);font:12px/1.4 var(--font)}.wrap{max-width:1180px;margin:auto;padding:10px}.top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:10px}.brand{font-size:17px;font-weight:bold;letter-spacing:2px;color:var(--white)}.sub,.muted,.hint{color:var(--muted)}.sub{font-size:10px;letter-spacing:1.2px}.status{font-size:10px;color:var(--muted)}.led{display:inline-block;width:7px;height:7px;background:#c7cbd0;border-radius:50%;margin-right:7px;box-shadow:0 0 6px #c7cbd0}.panel{border:1px solid var(--line);background:linear-gradient(180deg,#202428,#191d20);border-radius:5px;overflow:hidden;margin-bottom:9px;box-shadow:0 8px 25px #0004}.bar{padding:7px 10px;background:#292e32;border-bottom:1px solid var(--line);color:var(--white);font-size:10px;letter-spacing:1.3px;display:flex;justify-content:space-between;gap:8px}.body{padding:10px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}.field.full{grid-column:1/-1}label{display:block;color:var(--muted);font-size:10px;letter-spacing:.7px;margin:0 0 4px}input,select{width:100%;min-width:0;background:#111416;border:1px solid #555b60;border-radius:4px;padding:9px;color:var(--fg);font:inherit;outline:none}input:focus,select:focus{border-color:#c7cbd0;box-shadow:0 0 0 2px #c7cbd020}input::placeholder{color:#747b80}select{color-scheme:dark}.hint{font-size:10px;margin-top:5px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}button,.link{border:1px solid #666d72;background:#292e32;color:var(--white);font:inherit;font-size:10px;padding:8px 11px;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block}button:hover,.link:hover{background:#363c41}button.primary,.link.primary{background:#d9dcdf;color:#171a1c;border-color:#d9dcdf}button:disabled{opacity:.5;cursor:wait}.outputs{display:grid;grid-template-columns:1fr 1fr;gap:9px}.output{border:1px dashed #646b70;background:#111416;border-radius:4px;padding:9px;min-height:55px;overflow-wrap:anywhere;color:#f2f2f2;font-size:12px}.editable-output{display:block;width:100%;min-height:55px;resize:vertical;font:inherit;line-height:1.4;color:#f2f2f2}.para-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:10px}.para-grid .field.full{grid-column:1/-1}.para-grid textarea{width:100%;font:inherit;line-height:1.45;resize:vertical}.para-grid select{margin-bottom:4px}@media(max-width:700px){.para-grid{grid-template-columns:1fr}.para-grid .field.full{grid-column:auto}}.output-title{font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:6px}.copyrow{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:7px}.notice{border:1px solid #555b60;background:#24292d;padding:9px;border-radius:4px;color:#d5d8da;font-size:10px;margin-top:9px}.notice.error{color:#f0caca}.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:5px 10px}.k{color:var(--muted);font-size:10px}.v{overflow-wrap:anywhere;color:#e0e3e6}.section-title{color:var(--white);font-size:10px;letter-spacing:1px;margin:0 0 8px}.subgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.links{display:flex;flex-wrap:wrap;gap:7px}.footer{text-align:center;color:#7f878d;font-size:10px;border-top:1px solid var(--line);padding-top:12px;margin:18px 0 4px}@media(max-width:700px){.grid,.outputs,.subgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.kv{grid-template-columns:120px minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -38,7 +38,19 @@
 <div class="actions"><button class="primary" id="copyBoth">COPY BOTH FORMATS</button></div>
 </div></section>
 <section class="panel">
-<div class="bar"><span>03 // VESSEL IDENTIFICATION &amp; AIS</span><span id="recordStatus">NO RECORD</span></div>
+<div class="bar"><span>03 // AI PARAPHRASER</span><span>GEMINI // ON-PAGE GENERATION</span></div>
+<div class="body">
+<div class="para-grid">
+<div><label for="paraphraseInput">TEXT TO PARAPHRASE</label><textarea class="output editable-output" id="paraphraseInput" placeholder="Paste your incident description or report text here..." rows="5"></textarea></div>
+<div><label for="paraphraseStyle">WRITING STYLE</label><select id="paraphraseStyle"><option value="professional">Professional and clear</option><option value="concise">Concise and direct</option><option value="natural">Natural and readable</option><option value="formal">Formal operational report</option></select>
+<div class="hint">Preserves the original meaning and details. Does not intentionally add facts.</div>
+<div class="actions"><button class="primary" id="paraphraseBtn">▶ GENERATE PARAPHRASE</button><button id="copyParaphraseBtn">COPY RESULT</button></div></div>
+<div class="field full"><label for="paraphraseOutput">GENERATED PARAPHRASE // EDITABLE</label><textarea class="output editable-output" id="paraphraseOutput" placeholder="Your paraphrased text will appear here..." rows="5"></textarea></div>
+</div>
+<div class="notice" id="paraphraseStatus" role="status">READY. Paste text above and generate a paraphrase.</div>
+</div></section>
+<section class="panel">
+<div class="bar"><span>04 // VESSEL IDENTIFICATION &amp; AIS</span><span id="recordStatus">NO RECORD</span></div>
 <div class="body"><div class="subgrid">
 <div><div class="section-title">IDENTIFICATION</div><div class="kv">
 <div class="k">VESSEL NAME</div><div class="v" id="dName">NOT SUPPLIED</div>
@@ -201,7 +213,7 @@ async function lookup(){
   detail("dOwner",p.registered_owner,q.registered_owner,p.owner);detail("dBeneficial",p.beneficial_owner,q.beneficial_owner);detail("dManager",p.ship_manager,q.ship_manager,p.manager);detail("dIsm",p.ism_manager,q.ism_manager);detail("dOperator",p.operator,q.operator);
   detail("dBuilt",p.year_built,q.year_built,q.built);detail("dGt",p.gross_tonnage,q.gross_tonnage,q.gt);detail("dDwt",p.deadweight,q.deadweight,q.dwt);detail("dLength",p.length,q.length);detail("dBreadth",p.breadth,q.breadth,q.beam);detail("dDraft",p.draft,q.draft);detail("dShipyard",p.shipyard,q.shipyard,q.builder);
   detail("dTelex",p.telex,p.ntlx,q.telex,q.ntlx,"NOT SUPPLIED / UNVERIFIED");detail("dInmarsat",p.inmarsat,q.inmarsat);detail("dPhone",p.satellite_phone,q.satellite_phone,p.phone);detail("dContact",[p.email||q.email,p.fax||q.fax].filter(Boolean).join(" / "));
-  if(name)$("vesselName").value=name;if(lat!==null)$("latitude").value=lat;if(lon!==null)$("longitude").value=lon;
+  if(name)$("vesselName").value=name;
   $("recordStatus").textContent="RECORD FOUND";$("lookupNote").textContent="AIS record returned. Position and report time are from the returned AIS data; check report age. Owner, particulars and contact fields may not be included in this public feed."; $("lookupNote").className="notice";
   refreshFormats();$("message").textContent="LOOKUP COMPLETE. Missing fields are not available in the returned AIS record. Verify vessel particulars and ownership in official registries.";
  }catch(e){$("recordStatus").textContent="LOOKUP FAILED";$("lookupNote").textContent=e.message;$("lookupNote").className="notice error";$("message").textContent="ERROR: "+e.message;$("message").className="notice error"}
@@ -211,6 +223,30 @@ function outputText(id){const el=$(id);return "value" in el?el.value:el.textCont
 async function copy(id){try{await navigator.clipboard.writeText(outputText(id));$("message").textContent="COPIED "+id.toUpperCase()+" TO CLIPBOARD.";$("message").className="notice"}catch{$("message").textContent="Clipboard access unavailable. Select and copy the output manually.";$("message").className="notice error"}}
 document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>copy(b.dataset.copy)));
 $("copyBoth").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(outputText("formatOne")+"\n"+outputText("formatTwo"));$("message").textContent="BOTH FORMATS COPIED."}catch{$("message").textContent="Clipboard access unavailable."}});
+
+const PARAPHRASE_API_URL="https://YOUR-CLOUDFLARE-WORKER.workers.dev";
+$("paraphraseBtn").addEventListener("click",async()=>{
+ const source=$("paraphraseInput").value.trim(),style=$("paraphraseStyle").value,btn=$("paraphraseBtn");
+ if(!source){$("paraphraseStatus").textContent="Please paste text to paraphrase first.";return}
+ if(source.length>5000){$("paraphraseStatus").textContent="Please keep the input under 5,000 characters.";return}
+ btn.disabled=true;$("paraphraseStatus").textContent="GENERATING WITH GEMINI...";
+ try{
+  const res=await fetch(PARAPHRASE_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:source,style})});
+  const data=await res.json();
+  if(!res.ok)throw new Error(data.error||"Request failed (HTTP "+res.status+").");
+  if(!data.text)throw new Error("Gemini returned an empty response.");
+  $("paraphraseOutput").value=data.text;
+  $("paraphraseStatus").textContent="PARAPHRASE GENERATED. Review and edit the result before using it.";
+ }catch(e){$("paraphraseStatus").textContent="ERROR: "+e.message}
+ finally{btn.disabled=false}
+});
+$("copyParaphraseBtn").addEventListener("click",async()=>{
+ const value=$("paraphraseOutput").value;
+ if(!value.trim()){$("paraphraseStatus").textContent="There is no generated text to copy.";return}
+ try{await navigator.clipboard.writeText(value);$("paraphraseStatus").textContent="PARAPHRASE COPIED."}
+ catch{$("paraphraseStatus").textContent="Clipboard access unavailable. Select and copy the result manually."}
+});
+
 $("lookupBtn").addEventListener("click",lookup);
 $("clearBtn").addEventListener("click",()=>{fieldIds.forEach(id=>$(id).value="");clearDetails();$("recordStatus").textContent="NO RECORD";$("lookupNote").textContent="No vessel lookup has been performed."; $("message").textContent="FORM CLEARED. READY."; $("message").className="notice";refreshFormats()});
 $("mmsi").addEventListener("keydown",e=>{if(e.key==="Enter")lookup()});
