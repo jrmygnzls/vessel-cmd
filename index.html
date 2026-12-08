@@ -42,6 +42,24 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111416;padding:12px;
     </div>
   </section>
 
+      <div class="panel">
+        <div class="bar"><span>00 // REFERENCE SOURCES</span><span>OPEN LINKS</span></div>
+        <div class="body">
+          <div class="links">
+            <a class="linkbtn" href="https://openwaters.io/ais/vessels" target="_blank" rel="noopener">OPEN WATERS MAP ↗</a>
+            <a class="linkbtn" href="https://www.submarinecablemap.com/" target="_blank" rel="noopener">TELEGEOGRAPHY CABLE MAP ↗</a>
+            <a class="linkbtn" href="https://github.com/JesseCallahanBryant/undersea-cables" target="_blank" rel="noopener">CABLE GEOJSON DATA ↗</a>
+            <a class="linkbtn" href="https://www.equasis.org/" target="_blank" rel="noopener">EQUASIS ↗</a>
+            <a class="linkbtn" href="https://gisis.imo.org/Public/Default.aspx" target="_blank" rel="noopener">IMO GISIS ↗</a>
+            <a class="linkbtn primary" href="https://www.inmarsat.com/customer-service/ships-directory/" target="_blank" rel="noopener noreferrer">INMARSAT SHIPS DIRECTORY ↗</a>
+          </div>
+          <div class="small" style="margin-top:9px">Use the Inmarsat Ships Directory for manual vessel contact-number searches. It opens in a new tab and is not automatically queried by VESSEL-CMD.</div>
+          <div class="notice">POSITION SOURCE: Open Waters AIS supplies the coordinates and AIS report time. The receiver/feed attribution is shown above when the API provides it. Equasis is for manual vessel, owner and manager research; it is not the source of these live coordinates. MarineTraffic is a separate AIS provider and may show different positions or report times.</div>
+          <details style="margin-top:13px"><summary class="section-title" style="cursor:pointer">RAW API RESPONSE / DEBUG</summary><pre id="raw">No response yet.</pre></details>
+        </div>
+      </div>
+ 
+
   <div class="results-grid">
     <section class="left-column">
       <div class="panel">
@@ -142,23 +160,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111416;padding:12px;
         </div>
       </div>
 
-      <div class="panel">
-        <div class="bar"><span>09 // REFERENCE SOURCES</span><span>OPEN LINKS</span></div>
-        <div class="body">
-          <div class="links">
-            <a class="linkbtn" href="https://openwaters.io/ais/vessels" target="_blank" rel="noopener">OPEN WATERS MAP ↗</a>
-            <a class="linkbtn" href="https://www.submarinecablemap.com/" target="_blank" rel="noopener">TELEGEOGRAPHY CABLE MAP ↗</a>
-            <a class="linkbtn" href="https://github.com/JesseCallahanBryant/undersea-cables" target="_blank" rel="noopener">CABLE GEOJSON DATA ↗</a>
-            <a class="linkbtn" href="https://www.equasis.org/" target="_blank" rel="noopener">EQUASIS ↗</a>
-            <a class="linkbtn" href="https://gisis.imo.org/Public/Default.aspx" target="_blank" rel="noopener">IMO GISIS ↗</a>
-            <a class="linkbtn primary" href="https://www.inmarsat.com/customer-service/ships-directory/" target="_blank" rel="noopener noreferrer">INMARSAT SHIPS DIRECTORY ↗</a>
-          </div>
-          <div class="small" style="margin-top:9px">Use the Inmarsat Ships Directory for manual vessel contact-number searches. It opens in a new tab and is not automatically queried by VESSEL-CMD.</div>
-          <div class="notice">POSITION SOURCE: Open Waters AIS supplies the coordinates and AIS report time. The receiver/feed attribution is shown above when the API provides it. Equasis is for manual vessel, owner and manager research; it is not the source of these live coordinates. MarineTraffic is a separate AIS provider and may show different positions or report times.</div>
-          <details style="margin-top:13px"><summary class="section-title" style="cursor:pointer">RAW API RESPONSE / DEBUG</summary><pre id="raw">No response yet.</pre></details>
-        </div>
-      </div>
-    </section>
+   </section>
   </div>
   <div class="footer">VESSEL-CMD // NOT FOR NAVIGATIONAL USE // AIS REPORTS MAY BE DELAYED, INCOMPLETE OR INCORRECT</div>
 </div>
