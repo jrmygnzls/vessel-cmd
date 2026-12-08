@@ -23,7 +23,7 @@
 <div class="field"><label for="longitude">LONGITUDE</label><input id="longitude" inputmode="decimal" placeholder="Enter longitude"></div>
 <div class="field full"><label for="assetName">ASSET NAME</label><select id="assetName"><option value="">— SELECT ASSET —</option></select></div>
 <div class="field"><label for="haloTicket">HALO TICKET</label><input id="haloTicket" placeholder=" "></div>
-<div class="field"><label for="dateTime">DATE AND TIME</label><input id="dateTime" type="datetime-local"></div>
+<div class="field"><label for="dateTime">DATE AND TIME</label><input id="dateTime" type="text" placeholder="Paste date and time" autocomplete="off"></div>
 </div>
 <div class="actions"><button class="primary" id="lookupBtn">▶ LOOK UP VESSEL DETAILS</button><button id="clearBtn">CLEAR FORM</button><a class="link" href="https://www.marinetraffic.com/" target="_blank" rel="noopener noreferrer">OPEN MARINETRAFFIC ↗</a></div>
 <div class="notice" id="message" role="status">READY. Enter the incident details manually, or look up a vessel by MMSI. Date/time and Halo ticket are intentionally blank.</div>
@@ -115,7 +115,7 @@ function refreshFormats(){
  const name=$("vesselName").value.trim()||"Vessel name";
  const lat=$("latitude").value.trim();
  const lon=$("longitude").value.trim();
- $("formatOne").textContent=[asset,mmsi,date,ticket].join(" / ");
+ $("formatOne").textContent=[asset,mmsi,date,ticket].join("/");
  $("formatTwo").textContent=name+" | "+mmsi+" | Latitude "+(lat||"xxx")+" | Longitude "+(lon||"xxx")+" |";
 }
 fieldIds.forEach(id=>$(id).addEventListener("input",refreshFormats));
