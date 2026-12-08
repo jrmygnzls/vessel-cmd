@@ -9,52 +9,13 @@
 :root{--bg:#101214;--panel:#202428;--panel2:#252a2e;--line:#45494d;--fg:#e5e7e9;--muted:#92989d;--white:#f2f2f2;--font:Consolas,"Cascadia Code","Courier New",monospace}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#171a1d 0%,var(--bg) 45%);color:var(--fg);font:12px/1.4 var(--font)}.wrap{max-width:1180px;margin:auto;padding:10px}.top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:10px}.brand{font-size:17px;font-weight:bold;letter-spacing:2px;color:var(--white)}.sub,.muted,.hint{color:var(--muted)}.sub{font-size:10px;letter-spacing:1.2px}.status{font-size:10px;color:var(--muted)}.led{display:inline-block;width:7px;height:7px;background:#c7cbd0;border-radius:50%;margin-right:7px;box-shadow:0 0 6px #c7cbd0}.panel{border:1px solid var(--line);background:linear-gradient(180deg,#202428,#191d20);border-radius:5px;overflow:hidden;margin-bottom:9px;box-shadow:0 8px 25px #0004}.bar{padding:7px 10px;background:#292e32;border-bottom:1px solid var(--line);color:var(--white);font-size:10px;letter-spacing:1.3px;display:flex;justify-content:space-between;gap:8px}.body{padding:10px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}.field.full{grid-column:1/-1}label{display:block;color:var(--muted);font-size:10px;letter-spacing:.7px;margin:0 0 4px}input,select{width:100%;min-width:0;background:#111416;border:1px solid #555b60;border-radius:4px;padding:9px;color:var(--fg);font:inherit;outline:none}input:focus,select:focus{border-color:#c7cbd0;box-shadow:0 0 0 2px #c7cbd020}input::placeholder{color:#747b80}select{color-scheme:dark}.hint{font-size:10px;margin-top:5px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}button,.link{border:1px solid #666d72;background:#292e32;color:var(--white);font:inherit;font-size:10px;padding:8px 11px;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block}button:hover,.link:hover{background:#363c41}button.primary,.link.primary{background:#d9dcdf;color:#171a1c;border-color:#d9dcdf}button:disabled{opacity:.5;cursor:wait}.outputs{display:grid;grid-template-columns:1fr 1fr;gap:9px}.output{border:1px dashed #646b70;background:#111416;border-radius:4px;padding:9px;min-height:55px;overflow-wrap:anywhere;color:#f2f2f2;font-size:12px}.editable-output{display:block;width:100%;min-height:55px;resize:vertical;font:inherit;line-height:1.4;color:#f2f2f2}.para-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:10px}.para-grid .field.full{grid-column:1/-1}.para-grid textarea{width:100%;font:inherit;line-height:1.45;resize:vertical}.para-grid select{margin-bottom:4px}@media(max-width:700px){.para-grid{grid-template-columns:1fr}.para-grid .field.full{grid-column:auto}}.output-title{font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:6px}.copyrow{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:7px}.notice{border:1px solid #555b60;background:#24292d;padding:9px;border-radius:4px;color:#d5d8da;font-size:10px;margin-top:9px}.notice.error{color:#f0caca}.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:5px 10px}.k{color:var(--muted);font-size:10px}.v{overflow-wrap:anywhere;color:#e0e3e6}.section-title{color:var(--white);font-size:10px;letter-spacing:1px;margin:0 0 8px}.subgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.links{display:flex;flex-wrap:wrap;gap:7px}.footer{text-align:center;color:#7f878d;font-size:10px;border-top:1px solid var(--line);padding-top:12px;margin:18px 0 4px}@media(max-width:700px){.grid,.outputs,.subgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.kv{grid-template-columns:120px minmax(0,1fr)}}
 
-/* Clean, restrained dashboard styling */
-:root{--bg:#111315;--panel:#191c1f;--panel2:#1e2226;--line:#30363a;--fg:#e7e9eb;--muted:#9aa1a7;--white:#f3f4f5;--green:#f3f4f5;--green2:#e7e9eb;--font:Inter,"Segoe UI",Arial,sans-serif}
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:13px;line-height:1.5}
-.wrap{max-width:1240px;padding:18px 20px 28px}
-.top{padding-bottom:14px;margin-bottom:14px;border-color:var(--line)}
-.brand{font-family:var(--font);font-size:18px;letter-spacing:.04em;font-weight:650;color:var(--white)}
-.sub{font-size:12px;letter-spacing:0;color:var(--muted);margin-top:3px}
-.status{font-size:11px;color:var(--muted)}
-.led{width:6px;height:6px;background:#aeb6bc;box-shadow:none}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:7px;box-shadow:none;margin-bottom:10px}
-.bar{padding:10px 13px;background:var(--panel2);border-bottom:1px solid var(--line);color:var(--fg);font-size:12px;letter-spacing:0;font-weight:600}
-.body{padding:13px}
-.hint,.small,.sub,.muted{color:var(--muted)}
-.hint{font-size:12px;line-height:1.45}
-label,.k,.output-title,.section-title{font-size:11px;letter-spacing:0;color:var(--muted);font-weight:600}
-input,textarea,select{background:#121518;border:1px solid #3b4247;border-radius:5px;color:var(--fg);font:inherit;padding:9px 10px}
-input:focus,textarea:focus,select:focus{border-color:#929ba2;box-shadow:0 0 0 2px #929ba21c;outline:none}
-button,.linkbtn,.link{background:#252a2e;border:1px solid #41494f;border-radius:5px;color:var(--fg);font:inherit;font-size:12px;font-weight:550;padding:8px 11px;transition:background .15s ease,border-color .15s ease}
-button:hover,.linkbtn:hover,.link:hover{background:#30363b;border-color:#68727a}
-button.primary,.linkbtn.primary,.link.primary{background:#e5e8ea;color:#171a1c;border-color:#e5e8ea}
-button.primary:hover,.linkbtn.primary:hover,.link.primary:hover{background:#fff;border-color:#fff}
-.quick-access{background:var(--panel);border:1px solid var(--line);border-radius:7px;box-shadow:none;padding:12px;margin-bottom:10px}
-.quick-access .quick-label{font-size:11px;letter-spacing:0;color:var(--muted);font-weight:600}
-.copyline,.output{background:#121518;border:1px solid #353c41;border-radius:5px;color:var(--fg)}
-.notice{background:#202529;border:1px solid #353c41;border-radius:5px;color:#d9dde0;font-size:12px;padding:10px}
-.error{border-color:#805b5b;background:#2a2020;color:#f0d6d6}
-.ok{border-color:#45594c;background:#1d2922;color:#d8e8dc}
-.kv{gap:7px 12px}
-.v{color:#e5e8ea}
-.links{gap:7px}
-.footer{font-size:11px;color:#7f898f;border-color:var(--line)}
-pre{background:#121518;border:1px solid var(--line);border-radius:5px}
-.site-nav{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}
-.site-nav a{font-size:12px;color:var(--muted);text-decoration:none;padding:5px 9px;border:1px solid transparent;border-radius:5px}
-.site-nav a:hover{color:var(--fg);background:var(--panel2);border-color:var(--line)}
-@media(max-width:760px){.wrap{padding:12px}.body{padding:11px}.bar{padding:9px 11px}.top{gap:8px}}
-
 </style>
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div><div class="brand">VESSEL-CMD · Incident report</div><div class="sub">Incident details and report formats</div></div><div class="status"><span class="led"></span>Local form</div></header>
-<nav class="site-nav" aria-label="Main navigation"><a href="./index.html">Vessel lookup</a><a href="./incident-report.html">Incident report</a></nav>
+<header class="top"><div><div class="brand">VESSEL-CMD <span class="muted">//</span> INCIDENT REPORT</div><div class="sub">VESSEL EVENT DETAILS &amp; COPY-READY REPORT FORMAT</div></div><div class="status"><span class="led"></span>LOCAL FORM // BROWSER MODE</div></header>
 <section class="panel">
-<div class="bar"><span>Incident details</span><span>Input</span></div>
+<div class="bar"><span>01 // INCIDENT INPUT</span><span>EDITABLE FIELDS</span></div>
 <div class="body">
 <div class="grid">
 <div class="field"><label for="mmsi">MMSI</label><input id="mmsi" inputmode="numeric" maxlength="9" placeholder="Enter 9-digit MMSI"></div>
@@ -65,11 +26,11 @@ pre{background:#121518;border:1px solid var(--line);border-radius:5px}
 <div class="field"><label for="haloTicket">HALO TICKET</label><input id="haloTicket" placeholder=" "></div>
 <div class="field"><label for="dateTime">DATE AND TIME</label><input id="dateTime" type="text" placeholder="Paste date and time" autocomplete="off"></div>
 </div>
-<div class="actions"><button class="primary" id="lookupBtn">Look up vessel</button><button id="clearBtn">Clear form</button><a class="link" href="https://www.marinetraffic.com/" target="_blank" rel="noopener noreferrer">MarineTraffic ↗</a></div>
+<div class="actions"><button class="primary" id="lookupBtn">▶ LOOK UP VESSEL DETAILS</button><button id="clearBtn">CLEAR FORM</button><a class="link" href="https://www.marinetraffic.com/" target="_blank" rel="noopener noreferrer">OPEN MARINETRAFFIC ↗</a></div>
 <div class="notice" id="message" role="status">READY. Enter the incident details manually, or look up a vessel by MMSI. Date/time and Halo ticket are intentionally blank.</div>
 </div></section>
 <section class="panel">
-<div class="bar"><span>Report formats</span><span>Preview</span></div>
+<div class="bar"><span>02 // COPY-READY REPORT FORMATS</span><span>LIVE PREVIEW</span></div>
 <div class="body">
 <div class="outputs">
 <div><div class="output-title">ASSET / MMSI / DATE &amp; TIME / HALO TICKET</div><div class="output" id="formatOne">Asset name / MMSI / Date and time / Halo ticket</div><div class="copyrow"><span class="hint">Format 01</span><button data-copy="formatOne">COPY FORMAT 01</button></div></div>
@@ -78,19 +39,19 @@ pre{background:#121518;border:1px solid var(--line);border-radius:5px}
 <div class="actions"><button class="primary" id="copyBoth">COPY BOTH FORMATS</button></div>
 </div></section>
 <section class="panel">
-<div class="bar"><span>AI paraphraser</span><span>Gemini</span></div>
+<div class="bar"><span>03 // AI PARAPHRASER</span><span>GEMINI // ON-PAGE GENERATION</span></div>
 <div class="body">
 <div class="para-grid">
 <div><label for="paraphraseInput">TEXT TO PARAPHRASE</label><textarea class="output editable-output" id="paraphraseInput" placeholder="Paste your incident description or report text here..." rows="5"></textarea></div>
 <div><label for="paraphraseStyle">WRITING STYLE</label><select id="paraphraseStyle"><option value="professional">Professional and clear</option><option value="concise">Concise and direct</option><option value="natural">Natural and readable</option><option value="formal">Formal operational report</option></select>
 <div class="hint">Preserves the original meaning and details. Does not intentionally add facts.</div>
-<div class="actions"><button class="primary" id="paraphraseBtn">▶ Generate paraphrase</button><button id="copyParaphraseBtn">COPY RESULT</button></div></div>
+<div class="actions"><button class="primary" id="paraphraseBtn">▶ GENERATE PARAPHRASE</button><button id="copyParaphraseBtn">COPY RESULT</button></div></div>
 <div class="field full"><label for="paraphraseOutput">GENERATED PARAPHRASE // EDITABLE</label><textarea class="output editable-output" id="paraphraseOutput" placeholder="Your paraphrased text will appear here..." rows="5"></textarea></div>
 </div>
 <div class="notice" id="paraphraseStatus" role="status">READY. Paste text above and generate a paraphrase.</div>
 </div></section>
 <section class="panel">
-<div class="bar"><span>Vessel identification and AIS</span><span id="recordStatus">No record</span></div>
+<div class="bar"><span>04 // VESSEL IDENTIFICATION &amp; AIS</span><span id="recordStatus">No record</span></div>
 <div class="body"><div class="subgrid">
 <div><div class="section-title">IDENTIFICATION</div><div class="kv">
 <div class="k">VESSEL NAME</div><div class="v" id="dName">NOT SUPPLIED</div>
@@ -115,7 +76,7 @@ pre{background:#121518;border:1px solid var(--line);border-radius:5px}
 <div class="notice" id="lookupNote">No vessel lookup has been performed. Details will be populated only when returned by the AIS service; missing values remain marked NOT SUPPLIED.</div>
 </div></section>
 <section class="panel">
-<div class="bar"><span>Ownership, particulars and communications</span><span>Available records</span></div>
+<div class="bar"><span>04 // OWNERSHIP, PARTICULARS &amp; COMMUNICATIONS</span><span>AVAILABLE RECORDS</span></div>
 <div class="body"><div class="subgrid">
 <div><div class="section-title">OWNERSHIP &amp; MANAGEMENT</div><div class="kv">
 <div class="k">REGISTERED OWNER</div><div class="v" id="dOwner">NOT SUPPLIED</div>
