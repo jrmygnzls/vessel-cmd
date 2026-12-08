@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101214">
-<title>VESSEL-CMD // AIS TERMINAL</title>
+<title>VESSEL-CMD <span style="color:#92989d">//</span> AIS TERMINAL // AIS TERMINAL</title>
 <style>
 :root{--bg:#101214;--panel:#202428;--panel2:#252a2e;--line:#45494d;--green:#f2f2f2;--green2:#e5e7e9;--muted:#92989d;--amber:#d6d0c4;--red:#e0a6a6;--cyan:#c4cbd0;--font:Consolas,"Cascadia Code","Courier New",monospace}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#171a1d 0%,var(--bg) 45%);color:var(--green2);font-family:var(--font);font-size:12px;line-height:1.32}
@@ -19,71 +19,32 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111416;padding:12px;
 .details-panel .kv{grid-template-columns:125px minmax(0,1fr)}
 @media(max-width:760px){.quick-access{grid-template-columns:1fr}.quick-actions{justify-content:flex-start}.results-grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.kv{grid-template-columns:125px 1fr}.two{grid-template-columns:1fr}}
 
-/* Clean, restrained dashboard styling */
-:root{--bg:#111315;--panel:#191c1f;--panel2:#1e2226;--line:#30363a;--fg:#e7e9eb;--muted:#9aa1a7;--white:#f3f4f5;--green:#f3f4f5;--green2:#e7e9eb;--font:Inter,"Segoe UI",Arial,sans-serif}
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:13px;line-height:1.5}
-.wrap{max-width:1240px;padding:18px 20px 28px}
-.top{padding-bottom:14px;margin-bottom:14px;border-color:var(--line)}
-.brand{font-family:var(--font);font-size:18px;letter-spacing:.04em;font-weight:650;color:var(--white)}
-.sub{font-size:12px;letter-spacing:0;color:var(--muted);margin-top:3px}
-.status{font-size:11px;color:var(--muted)}
-.led{width:6px;height:6px;background:#aeb6bc;box-shadow:none}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:7px;box-shadow:none;margin-bottom:10px}
-.bar{padding:10px 13px;background:var(--panel2);border-bottom:1px solid var(--line);color:var(--fg);font-size:12px;letter-spacing:0;font-weight:600}
-.body{padding:13px}
-.hint,.small,.sub,.muted{color:var(--muted)}
-.hint{font-size:12px;line-height:1.45}
-label,.k,.output-title,.section-title{font-size:11px;letter-spacing:0;color:var(--muted);font-weight:600}
-input,textarea,select{background:#121518;border:1px solid #3b4247;border-radius:5px;color:var(--fg);font:inherit;padding:9px 10px}
-input:focus,textarea:focus,select:focus{border-color:#929ba2;box-shadow:0 0 0 2px #929ba21c;outline:none}
-button,.linkbtn,.link{background:#252a2e;border:1px solid #41494f;border-radius:5px;color:var(--fg);font:inherit;font-size:12px;font-weight:550;padding:8px 11px;transition:background .15s ease,border-color .15s ease}
-button:hover,.linkbtn:hover,.link:hover{background:#30363b;border-color:#68727a}
-button.primary,.linkbtn.primary,.link.primary{background:#e5e8ea;color:#171a1c;border-color:#e5e8ea}
-button.primary:hover,.linkbtn.primary:hover,.link.primary:hover{background:#fff;border-color:#fff}
-.quick-access{background:var(--panel);border:1px solid var(--line);border-radius:7px;box-shadow:none;padding:12px;margin-bottom:10px}
-.quick-access .quick-label{font-size:11px;letter-spacing:0;color:var(--muted);font-weight:600}
-.copyline,.output{background:#121518;border:1px solid #353c41;border-radius:5px;color:var(--fg)}
-.notice{background:#202529;border:1px solid #353c41;border-radius:5px;color:#d9dde0;font-size:12px;padding:10px}
-.error{border-color:#805b5b;background:#2a2020;color:#f0d6d6}
-.ok{border-color:#45594c;background:#1d2922;color:#d8e8dc}
-.kv{gap:7px 12px}
-.v{color:#e5e8ea}
-.links{gap:7px}
-.footer{font-size:11px;color:#7f898f;border-color:var(--line)}
-pre{background:#121518;border:1px solid var(--line);border-radius:5px}
-.site-nav{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}
-.site-nav a{font-size:12px;color:var(--muted);text-decoration:none;padding:5px 9px;border:1px solid transparent;border-radius:5px}
-.site-nav a:hover{color:var(--fg);background:var(--panel2);border-color:var(--line)}
-@media(max-width:760px){.wrap{padding:12px}.body{padding:11px}.bar{padding:9px 11px}.top{gap:8px}}
-
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div><div class="brand">VESSEL-CMD</div><div class="sub">Vessel identification and position</div></div>
-    <div class="actions" style="margin-top:0;align-items:center"><div class="status"><span class="led"></span>Ready</div></div>
+    <div><div class="brand">VESSEL-CMD</div><div class="sub">MARITIME IDENTIFICATION &amp; POSITION LOOKUP</div></div>
+    <div class="actions" style="margin-top:0;align-items:center"><div class="status"><span class="led"></span>CLIENT READY // BROWSER MODE</div></div>
   </header>
-<nav class="site-nav" aria-label="Main navigation"><a href="./index.html">Vessel lookup</a><a href="./incident-report.html">Incident report</a></nav>
 
   <div class="marine-traffic-access" style="display:flex;justify-content:flex-end;margin:0 0 10px">
-    <a class="linkbtn" href="https://www.marinetraffic.com/" target="_blank" rel="noopener noreferrer" title="Open MarineTraffic in a new tab">MarineTraffic ↗</a>
+    <a class="linkbtn" href="https://www.marinetraffic.com/" target="_blank" rel="noopener noreferrer" title="Open MarineTraffic in a new tab">OPEN MARINETRAFFIC ↗</a>
   </div>
 
   <section class="quick-access" aria-label="Quick access">
     <div>
-      <div class="quick-label">Quick access · Vessel position</div>
+      <div class="quick-label">QUICK ACCESS // COPY-READY VESSEL POSITION</div>
       <div class="copyline" id="primaryPositionLine">Vessel name | MMSI | Latitude | Longitude |</div>
     </div>
     <div class="quick-actions">
-      <button class="primary" id="topCopyPositionBtn">Copy position</button>
-      <a class="linkbtn primary" href="https://www.inmarsat.com/customer-service/ships-directory/" target="_blank" rel="noopener noreferrer" title="Open Inmarsat Ships Directory in a new tab">Inmarsat directory ↗</a>
+      <button class="primary" id="topCopyPositionBtn">COPY POSITION LINE</button>
+      <a class="linkbtn primary" href="https://www.inmarsat.com/customer-service/ships-directory/" target="_blank" rel="noopener noreferrer" title="Open Inmarsat Ships Directory in a new tab">OPEN INMARSAT SHIPS DIRECTORY ↗</a>
     </div>
   </section>
 
       <div class="panel">
-        <div class="bar"><span>Reference sources</span><span>Links</span></div>
+        <div class="bar"><span>00 // REFERENCE SOURCES</span><span>OPEN LINKS</span></div>
         <div class="body">
           <div class="links">
             <a class="linkbtn" href="https://openwaters.io/ais/vessels" target="_blank" rel="noopener">OPEN WATERS MAP ↗</a>
@@ -103,21 +64,21 @@ pre{background:#121518;border:1px solid var(--line);border-radius:5px}
   <div class="results-grid">
     <section class="left-column">
       <div class="panel">
-        <div class="bar"><span>Find a vessel</span><span>Search</div>
+        <div class="bar"><span>01 // SEARCH INPUT</span><span>Search</div>
         <div class="body">
           <p class="prompt">PS C:\VESSEL-CMD&gt; search-vessel</p>
           <div class="hint">Search by MMSI only. Enter the vessel's 9-digit Maritime Mobile Service Identity.</div>
           <label for="mmsi">MMSI // 9 DIGITS</label>
           <input id="mmsi" inputmode="numeric" maxlength="9" placeholder="e.g. 367479990">
           <div class="actions">
-            <button class="primary" id="searchBtn">Search vessel</button>
+            <button class="primary" id="searchBtn">▶ EXECUTE LOOKUP</button>
             <button id="clearBtn">CLEAR</button>
           </div>
           <div id="message" class="notice" role="status">READY. AIS lookup uses the public Open Waters API. Network coverage and report age vary by vessel.</div>
         </div>
       </div>
             <div class="panel">
-        <div class="bar"><span>Vessel identification</span><span id="resultTag">NO RESULT</span></div>
+        <div class="bar"><span>03 // VESSEL IDENTIFICATION</span><span id="resultTag">NO RESULT</span></div>
         <div class="body">
           <div class="kv">
             <div class="k">VESSEL NAME</div><div class="v" id="vName">—</div>
@@ -134,7 +95,7 @@ pre{background:#121518;border:1px solid var(--line);border-radius:5px}
       </div>
 
       <div class="panel details-panel">
-        <div class="bar"><span>Ownership and management</span><span>Public records</span></div>
+        <div class="bar"><span>04 // OWNERSHIP &amp; MANAGEMENT</span><span>PUBLIC RECORDS</span></div>
         <div class="body"><div class="kv">
           <div class="k">REGISTERED OWNER</div><div class="v" id="vOwner">NOT SUPPLIED</div>
           <div class="k">BENEFICIAL OWNER</div><div class="v" id="vBeneficialOwner">NOT SUPPLIED</div>
@@ -144,7 +105,7 @@ pre{background:#121518;border:1px solid var(--line);border-radius:5px}
         </div><div class="hint">Company details appear only when supplied in the AIS record. Use Equasis and IMO GISIS for manual verification.</div></div>
       </div>
       <div class="panel details-panel">
-        <div class="bar"><span>Vessel particulars</span><span>Ship data</span></div>
+        <div class="bar"><span>05 // VESSEL PARTICULARS</span><span>SHIP DATA</span></div>
         <div class="body"><div class="kv">
           <div class="k">YEAR BUILT</div><div class="v" id="vYearBuilt">NOT SUPPLIED</div>
           <div class="k">GROSS TONNAGE</div><div class="v" id="vGrossTonnage">NOT SUPPLIED</div>
@@ -156,7 +117,7 @@ pre{background:#121518;border:1px solid var(--line);border-radius:5px}
         </div></div>
       </div>
       <div class="panel details-panel">
-        <div class="bar"><span>Communication details</span><span>Manual verification</span></div>
+        <div class="bar"><span>06 // COMMUNICATION DETAILS</span><span>MANUAL VERIFY</span></div>
         <div class="body"><div class="kv">
           <div class="k">TELEX</div><div class="v" id="vTelex">NOT SUPPLIED / UNVERIFIED</div>
           <div class="k">INMARSAT</div><div class="v" id="vInmarsat">NOT SUPPLIED</div>
@@ -171,7 +132,7 @@ pre{background:#121518;border:1px solid var(--line);border-radius:5px}
     <section class="right-column">
 
       <div class="panel">
-        <div class="bar"><span>Last reported position</span><span>AIS data</span></div>
+        <div class="bar"><span>07 // LAST REPORTED POSITION</span><span>AIS DATA</span></div>
         <div class="body">
           <div class="kv">
             <div class="k">LATITUDE</div><div class="v" id="vLat">—</div>
@@ -191,7 +152,7 @@ pre{background:#121518;border:1px solid var(--line);border-radius:5px}
       </div>
 
       <div class="panel cable-panel">
-        <div class="bar"><span>Nearest subsea cables</span><span id="cableTag">Awaiting position</span></div>
+        <div class="bar"><span>08 // NEAREST SUBSEA CABLES</span><span id="cableTag">WAITING FOR POSITION</span></div>
         <div class="body">
           <div class="hint">Calculates the three closest mapped cable routes to the vessel's latest AIS coordinates.</div>
           <div id="cableResults" class="notice">Run a vessel lookup to calculate nearby submarine cable routes.</div>
