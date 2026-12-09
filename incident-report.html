@@ -13,7 +13,7 @@
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div><div class="brand">VESSEL-CMD <span class="muted">//</span> INCIDENT REPORT</div><div class="sub">VESSEL EVENT DETAILS &amp; COPY-READY REPORT FORMAT</div></div><div class="status"><span class="led"></span>LOCAL FORM // BROWSER MODE</div></header>
+<header class="top"><div><div class="brand">VESSEL-CMD <span class="muted">//</span> INCIDENT REPORT</div><div class="sub">VESSEL EVENT DETAILS &amp; COPY-READY REPORT FORMAT</div></div><div class="actions" style="margin:0"><a class="link" href="history.html">OPEN INCIDENT HISTORY ↗</a><div class="status"><span class="led"></span>LOCAL FORM // BROWSER MODE</div></div></header>
 <section class="panel">
 <div class="bar"><span>01 // INCIDENT INPUT</span><span>EDITABLE FIELDS</span></div>
 <div class="body">
@@ -168,7 +168,7 @@ async function lookup(){
   detail("dTelex",p.telex,p.ntlx,q.telex,q.ntlx,"NOT SUPPLIED / UNVERIFIED");detail("dInmarsat",p.inmarsat,q.inmarsat);detail("dPhone",p.satellite_phone,q.satellite_phone,p.phone);detail("dContact",[p.email||q.email,p.fax||q.fax].filter(Boolean).join(" / "));
   if(name)$("vesselName").value=name;
   $("recordStatus").textContent="RECORD FOUND";$("lookupNote").textContent="AIS record returned. Position and report time are from the returned AIS data; check report age. Owner, particulars and contact fields may not be included in this public feed."; $("lookupNote").className="notice";
-  refreshFormats();$("message").textContent="LOOKUP COMPLETE. Missing fields are not available in the returned AIS record. Verify vessel particulars and ownership in official registries.";
+  refreshFormats();saveIncidentHistory();$("message").className="notice";
  }catch(e){$("recordStatus").textContent="LOOKUP FAILED";$("lookupNote").textContent=e.message;$("lookupNote").className="notice error";$("message").textContent="ERROR: "+e.message;$("message").className="notice error"}
  finally{$("lookupBtn").disabled=false}
 }
@@ -176,6 +176,57 @@ function outputText(id){const el=$(id);return "value" in el?el.value:el.textCont
 async function copy(id){try{await navigator.clipboard.writeText(outputText(id));$("message").textContent="COPIED "+id.toUpperCase()+" TO CLIPBOARD.";$("message").className="notice"}catch{$("message").textContent="Clipboard access unavailable. Select and copy the output manually.";$("message").className="notice error"}}
 document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>copy(b.dataset.copy)));
 $("copyBoth").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(outputText("formatOne")+"\n"+outputText("formatTwo"));$("message").textContent="BOTH FORMATS COPIED."}catch{$("message").textContent="Clipboard access unavailable."}});
+
+
+const INCIDENT_HISTORY_KEY="vesselCmdIncidentHistory";
+function saveIncidentHistory(){
+ const record={
+  savedAt:new Date().toISOString(),
+  vesselName:$("vesselName").value.trim(),
+  mmsi:$("mmsi").value.trim(),
+  latitude:$("latitude").value.trim()||$("dLat").textContent,
+  longitude:$("longitude").value.trim()||$("dLon").textContent,
+  assetName:$("assetName").value,
+  haloTicket:$("haloTicket").value.trim(),
+  incidentDateTime:$("dateTime").value.trim(),
+  imo:$("dImo").textContent,
+  callSign:$("dCall").textContent,
+  flag:$("dFlag").textContent,
+  vesselType:$("dType").textContent,
+  aisReportUtc:$("dSeen").textContent,
+  reportAge:$("dAge").textContent,
+  speedOverGround:$("dSog").textContent,
+  courseOverGround:$("dCog").textContent,
+  heading:$("dHeading").textContent,
+  navigationStatus:$("dNav").textContent,
+  destination:$("dDest").textContent,
+  registeredOwner:$("dOwner").textContent,
+  beneficialOwner:$("dBeneficial").textContent,
+  shipManager:$("dManager").textContent,
+  ismManager:$("dIsm").textContent,
+  operator:$("dOperator").textContent,
+  yearBuilt:$("dBuilt").textContent,
+  grossTonnage:$("dGt").textContent,
+  deadweight:$("dDwt").textContent,
+  length:$("dLength").textContent,
+  breadth:$("dBreadth").textContent,
+  draft:$("dDraft").textContent,
+  shipyard:$("dShipyard").textContent,
+  telex:$("dTelex").textContent,
+  inmarsat:$("dInmarsat").textContent,
+  satellitePhone:$("dPhone").textContent,
+  emailFax:$("dContact").textContent
+ };
+ try{
+  const records=JSON.parse(localStorage.getItem(INCIDENT_HISTORY_KEY)||"[]");
+  records.unshift(record);
+  localStorage.setItem(INCIDENT_HISTORY_KEY,JSON.stringify(records));
+  $("message").textContent="LOOKUP COMPLETE. INCIDENT SAVED AUTOMATICALLY TO LOCAL HISTORY.";
+ }catch(error){
+  $("message").textContent="LOOKUP COMPLETE, BUT HISTORY COULD NOT BE SAVED IN THIS BROWSER: "+error.message;
+  $("message").className="notice error";
+ }
+}
 
 const PARAPHRASE_API_URL="https://vessel-cmd-gemini.jeremygonzales111.workers.dev";
 $("paraphraseBtn").addEventListener("click",async()=>{
