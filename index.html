@@ -25,7 +25,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111416;padding:12px;
 <div class="wrap">
   <header class="top">
     <div><div class="brand">VESSEL-CMD</div><div class="sub">MARITIME IDENTIFICATION &amp; POSITION LOOKUP</div></div>
-    <div class="actions" style="margin-top:0;align-items:center"><a class="linkbtn" href="history.html">INCIDENT HISTORY ↗</a><div class="status"><span class="led"></span>CLIENT READY // BROWSER MODE</div></div>
+    <div class="actions" style="margin-top:0;align-items:center"><a class="linkbtn" href="history.html">INCIDENT HISTORY ↗</a><a class="linkbtn" href="vessels.html">VESSEL DIRECTORY ↗</a><div class="status"><span class="led"></span>CLIENT READY // BROWSER MODE</div></div>
   </header>
 
   <div class="marine-traffic-access" style="display:flex;justify-content:flex-end;margin:0 0 10px">
@@ -163,6 +163,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111416;padding:12px;
 
    </section>
   </div>
+<section class="panel" id="contactPanel"><div class="bar"><span>09 // VESSEL CONTACT INFORMATION</span><span id="contactSaveStatus">MANUAL ENTRY</span></div><div class="body"><div class="hint">Save contact details against the vessel currently displayed above. Existing contact details are loaded automatically when you search the same MMSI again.</div><div class="two"><div><label for="contactCompany">COMPANY / OWNER</label><input id="contactCompany" placeholder="Company or vessel owner"></div><div><label for="contactPerson">CONTACT PERSON</label><input id="contactPerson" placeholder="Name of contact person"></div><div><label for="contactPhone">PHONE / SATELLITE PHONE</label><input id="contactPhone" placeholder="Phone number"></div><div><label for="contactEmail">EMAIL</label><input id="contactEmail" type="email" placeholder="Email address"></div><div><label for="contactTelex">TELEX</label><input id="contactTelex" placeholder="Telex number"></div><div><label for="contactNotes">NOTES</label><input id="contactNotes" placeholder="Source, verification notes, etc."></div></div><div class="actions"><button class="primary" id="saveContactBtn">SAVE CONTACT INFORMATION</button><a class="linkbtn" href="vessels.html">OPEN VESSEL DIRECTORY ↗</a></div><div class="notice" id="contactNotice">Search for a vessel first, then enter and save its contact details.</div></div></section>
   <div class="footer">VESSEL-CMD // NOT FOR NAVIGATIONAL USE // AIS REPORTS MAY BE DELAYED, INCOMPLETE OR INCORRECT</div>
 </div>
 <script>
@@ -309,6 +310,11 @@ async function showNearestCables(lat,lon){
     $("cableResults").className="notice error";
   }
 }
+const VESSEL_DIRECTORY_KEY="vesselCmdDirectory";
+function directoryLoad(){try{const x=JSON.parse(localStorage.getItem(VESSEL_DIRECTORY_KEY)||"[]");return Array.isArray(x)?x:[]}catch{return []}}
+function directorySave(record){const rows=directoryLoad(),key=String(record.mmsi||"");const i=rows.findIndex(x=>String(x.mmsi||"")===key);const old=i>=0?rows[i]:{};const merged={...old,...record,company:old.company||"",contactPerson:old.contactPerson||"",phone:old.phone||"",email:old.email||"",telex:old.telex||"",notes:old.notes||""};if(i>=0)rows.splice(i,1);rows.unshift(merged);localStorage.setItem(VESSEL_DIRECTORY_KEY,JSON.stringify(rows));return merged}
+function loadContactForm(record){$("contactCompany").value=record.company||"";$("contactPerson").value=record.contactPerson||"";$("contactPhone").value=record.phone||"";$("contactEmail").value=record.email||"";$("contactTelex").value=record.telex||"";$("contactNotes").value=record.notes||""}
+function saveCurrentDirectory(){if(!current||!current.mmsi||current.mmsi==="—")return;const saved=directorySave({vesselName:current.name,mmsi:current.mmsi,imo:current.imo,flag:$("vFlag").textContent,vesselType:$("vType").textContent,latitude:current.lat,longitude:current.lon,lastSearched:new Date().toISOString()});loadContactForm(saved)}
 function render(feature, raw, requestedMmsi){
   const p=feature.properties || {};
   const part=p.particulars || {};
@@ -363,6 +369,7 @@ function render(feature, raw, requestedMmsi){
   $("matchNote").className="notice "+((requestedMmsi && String(mmsi)!==requestedMmsi)?"error":"ok");
   $("raw").textContent=JSON.stringify(raw,null,2);
   current={name:safe(name),mmsi:safe(mmsi),imo:safe(imo),inmarsat:"",ntlx:"",lat:safe(lat),lon:safe(lon),properties:p,raw};
+  saveCurrentDirectory();
   showNearestCables(lat,lon);
 }
 async function search(){
@@ -387,12 +394,14 @@ async function copyText(text, label){
   try{await navigator.clipboard.writeText(text);showMessage(label+" COPIED TO CLIPBOARD.","ok");}
   catch{showMessage("Clipboard access was blocked by the browser. Select and copy the text manually.","error");}
 }
+$("saveContactBtn").addEventListener("click",()=>{if(!current||!current.mmsi||current.mmsi==="—"){$("contactNotice").textContent="Search for a vessel before saving contact information.";return}const saved=directorySave({vesselName:current.name,mmsi:current.mmsi,imo:current.imo,flag:$("vFlag").textContent,vesselType:$("vType").textContent,latitude:current.lat,longitude:current.lon,lastSearched:new Date().toISOString(),company:$("contactCompany").value.trim(),contactPerson:$("contactPerson").value.trim(),phone:$("contactPhone").value.trim(),email:$("contactEmail").value.trim(),telex:$("contactTelex").value.trim(),notes:$("contactNotes").value.trim()});loadContactForm(saved);$("contactNotice").textContent="CONTACT INFORMATION SAVED FOR "+current.name+" ("+current.mmsi+").";$("contactSaveStatus").textContent="SAVED";});
 $("searchBtn").addEventListener("click",search);
 $("clearBtn").addEventListener("click",()=>{$("mmsi").value="";clearResults();showMessage("INPUTS CLEARED. READY.","");});
 $("copyPositionBtn").addEventListener("click",()=>copyText($("copyLine").textContent,"POSITION LINE"));
 $("topCopyPositionBtn").addEventListener("click",()=>copyText($("primaryPositionLine").textContent,"POSITION LINE"));
 $("copyCsvBtn").addEventListener("click",()=>copyText([current?.name||"Vessel name",current?.mmsi||"MMSI",current?.lat||"Latitude",current?.lon||"Longitude"].join(","),"CSV ROW"));
 $("mmsi").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
+const queryMmsi=new URLSearchParams(location.search).get("mmsi");if(queryMmsi&&/^\\d{9}$/.test(queryMmsi)){$("mmsi").value=queryMmsi;search();}
 </script>
 </body>
 </html>
