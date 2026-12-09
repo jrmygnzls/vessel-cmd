@@ -34,7 +34,7 @@
 <div class="body">
 <div class="outputs">
 <div><div class="output-title">ASSET / MMSI / DATE &amp; TIME / HALO TICKET</div><div class="output" id="formatOne">Asset name / MMSI / Date and time / Halo ticket</div><div class="copyrow"><span class="hint">Format 01</span><button data-copy="formatOne">COPY FORMAT 01</button></div></div>
-<div><div class="output-title">VESSEL POSITION LINE</div><textarea class="output editable-output" id="formatTwo" aria-label="Editable Format 02" spellcheck="false">Vessel name | MMSI | Latitude | Longitude |</textarea><div class="copyrow"><span class="hint">Format 02</span><button data-copy="formatTwo">COPY FORMAT 02</button></div></div>
+<div><div class="output-title">VESSEL POSITION LINE</div><textarea class="output editable-output" id="formatTwo" aria-label="Editable Format 02" spellcheck="false">Vessel name | Latitude xxx | Longitude xxx |</textarea><div class="copyrow"><span class="hint">Format 02</span><button data-copy="formatTwo">COPY FORMAT 02</button></div></div>
 </div>
 <div class="actions"><button class="primary" id="copyBoth">COPY BOTH FORMATS</button></div>
 </div></section>
@@ -185,7 +185,7 @@ function refreshFormats(){
  const lat=$("latitude").value.trim();
  const lon=$("longitude").value.trim();
  $("formatOne").textContent=[asset,mmsi,date,ticket].join("/");
- $("formatTwo").value=name+" | "+mmsi+" | Latitude "+(lat||"xxx")+" | Longitude "+(lon||"xxx")+" |";
+ $("formatTwo").value=name+" | Latitude "+(lat||"xxx")+" | Longitude "+(lon||"xxx")+" |";
 }
 fieldIds.forEach(id=>$(id).addEventListener("input",refreshFormats));
 fieldIds.forEach(id=>$(id).addEventListener("change",refreshFormats));
