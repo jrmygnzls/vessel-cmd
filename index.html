@@ -401,7 +401,7 @@ $("copyPositionBtn").addEventListener("click",()=>copyText($("copyLine").textCon
 $("topCopyPositionBtn").addEventListener("click",()=>copyText($("primaryPositionLine").textContent,"POSITION LINE"));
 $("copyCsvBtn").addEventListener("click",()=>copyText([current?.name||"Vessel name",current?.mmsi||"MMSI",current?.lat||"Latitude",current?.lon||"Longitude"].join(","),"CSV ROW"));
 $("mmsi").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
-const queryMmsi=new URLSearchParams(location.search).get("mmsi");if(queryMmsi&&/^\\d{9}$/.test(queryMmsi)){$("mmsi").value=queryMmsi;search();}
+const queryMmsi=new URLSearchParams(location.search).get("mmsi");if(queryMmsi&&/^\d{9}$/.test(queryMmsi)){$("mmsi").value=queryMmsi;search();}
 </script>
 </body>
 </html>
