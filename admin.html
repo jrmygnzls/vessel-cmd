@@ -51,7 +51,8 @@ $("clearDirectoryBtn").addEventListener("click",async()=>{
  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(password));
  const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
  $("clearDirectoryPassword").value="";
- if(hash!==PASSWORD_HASH){status.textContent="ACCESS DENIED // INCORRECT ADMIN PASSWORD";return}
+ const expectedPasswordHash="a754ce26079757f6c462a1801fbb7fab5c0cef40389eb764aedcdadb9dbaf73a";
+ if(hash!==expectedPasswordHash){status.textContent="ACCESS DENIED // INCORRECT ADMIN PASSWORD";return}
  if(!confirm("PERMANENTLY CLEAR ALL VESSEL DIRECTORY RECORDS from the website and VESSEL_DIRECTORY spreadsheet tab? Incident history and spreadsheet structure will remain untouched."))return;
  const c=(()=>{try{return JSON.parse(localStorage.getItem("vesselCmdCloudConfig")||"{}")}catch{return {}}})();
  if(!c.workerUrl||!c.syncKey||!c.spreadsheetId){status.textContent="CLOUD SYNC NOT CONFIGURED // NO DATA WAS CLEARED";return}
