@@ -165,7 +165,7 @@ async function lookup(){
   detail("dOwner",p.registered_owner,q.registered_owner,p.owner);detail("dBeneficial",p.beneficial_owner,q.beneficial_owner);detail("dManager",p.ship_manager,q.ship_manager,p.manager);detail("dIsm",p.ism_manager,q.ism_manager);detail("dOperator",p.operator,q.operator);
   detail("dBuilt",p.year_built,q.year_built,q.built);detail("dGt",p.gross_tonnage,q.gross_tonnage,q.gt);detail("dDwt",p.deadweight,q.deadweight,q.dwt);detail("dLength",p.length,q.length);detail("dBreadth",p.breadth,q.breadth,q.beam);detail("dDraft",p.draft,q.draft);detail("dShipyard",p.shipyard,q.shipyard,q.builder);
   detail("dTelex",p.telex,p.ntlx,q.telex,q.ntlx,"NOT SUPPLIED / UNVERIFIED");detail("dInmarsat",p.inmarsat,q.inmarsat);detail("dPhone",p.satellite_phone,q.satellite_phone,p.phone);detail("dContact",[p.email||q.email,p.fax||q.fax].filter(Boolean).join(" / "));
-  if(name)$("vesselName").value=name;
+  if(name && String(name).trim() && String(name).trim()!=="88888")$("vesselName").value=name;
   $("recordStatus").textContent="RECORD FOUND";$("lookupNote").textContent="AIS record returned. Position and report time are from the returned AIS data; check report age. Owner, particulars and contact fields may not be included in this public feed."; $("lookupNote").className="notice";
   refreshFormats();saveIncidentHistory();saveVesselDirectory();$("message").className="notice";
  }catch(e){$("recordStatus").textContent="LOOKUP FAILED";$("lookupNote").textContent=e.message;$("lookupNote").className="notice error";$("message").textContent="ERROR: "+e.message;$("message").className="notice error"}
