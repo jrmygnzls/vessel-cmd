@@ -123,23 +123,10 @@
 <div class="footer">VESSEL-CMD // INCIDENT REPORT PAGE // VERIFY AIS REPORT AGE AND ALL EXTERNAL RECORDS // NOT FOR NAVIGATIONAL USE</div>
 </div>
 <script>
-const assets = [
-  "EXA_QE_NORTH",
-  "EXA_CONCERTO_AUG25",
-  "VIRGIN_MEDIA_SIRIUS_NORTH_COORDINATES",
-  "VIRGIN_MEDIA_SIRIUS_SOUTH_COORDINATES",
-  "SJC2 CABLE_ROUTE",
-  "SJC2_S4_RP_F",
-  "NO-UK_NEW.xlsx",
-  "EXA_QE_North_High_Risk",
-  "IFA2000_Guard_Area"
-].sort((a,b)=>a.localeCompare(b,"en",{sensitivity:"base"}));
 const $=id=>document.getElementById(id);
 const fieldIds=["mmsi","vesselName","latitude","longitude","assetName","haloTicket","dateTime"];
 const val=x=>x===undefined||x===null||x===""?"NOT SUPPLIED":String(x);
 function set(id,x){$(id).textContent=val(x)}
-const assetSelect=$("assetName");
-assets.forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;assetSelect.appendChild(o)});
 function refreshFormats(){
  const asset=$("assetName").value||"Asset name";
  const mmsi=$("mmsi").value.trim()||"MMSI";
