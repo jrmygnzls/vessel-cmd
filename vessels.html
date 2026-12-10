@@ -15,4 +15,5 @@ function render(){const rows=load(),q=$("searchInput").value.trim().toLowerCase(
 function csv(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}
 function exportCsv(){const rows=load();if(!rows.length){alert("No vessels to export yet.");return}const keys=["vesselName","mmsi","imo","flag","vesselType","lastSearched","latitude","longitude","company","contactPerson","phone","email","telex","notes"],labels=["VESSEL NAME","MMSI","IMO","FLAG","VESSEL TYPE","LAST SEARCHED","LATITUDE","LONGITUDE","COMPANY / OWNER","CONTACT PERSON","PHONE","EMAIL","TELEX","NOTES"];const data=[labels,...rows.map(r=>keys.map(k=>r[k]??""))].map(row=>row.map(csv).join(",")).join("\r\n");const blob=new Blob(["\uFEFF"+data],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="vessel-cmd-directory-"+new Date().toISOString().slice(0,10)+".csv";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)}
 $("searchInput").addEventListener("input",render);$("refreshBtn").addEventListener("click",render);$("exportBtn").addEventListener("click",exportCsv);window.addEventListener("storage",render);render();
-</script></body></html>
+</script><script src="cloud-sync.js"></script>
+</body></html>
