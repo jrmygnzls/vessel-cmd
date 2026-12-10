@@ -19,5 +19,11 @@ function csv(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}
 function exportAll(){const data=rows();if(!data.length){alert("No incident data is available to export.");return}const lines=[columns.map(([,label])=>csv(label)).join(","),...data.map(r=>columns.map(([k])=>csv(k==="savedAt"?utc(r[k]):r[k])).join(","))];const blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="vessel-cmd-admin-export-"+new Date().toISOString().slice(0,10)+".csv";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)}
 function tick(){$("utcClock").textContent=utc(new Date().toISOString())}
 $("search").addEventListener("input",render);$("refresh").addEventListener("click",()=>{render();tick()});$("exportAll").addEventListener("click",exportAll);window.addEventListener("storage",render);tick();setInterval(tick,1000);render();
+const savedCloudConfig=(()=>{try{return JSON.parse(localStorage.getItem("vesselCmdCloudConfig")||"{}")}catch{return {}}})();
+$("cloudClientId").value=savedCloudConfig.clientId||"";
+$("cloudSheetId").value=savedCloudConfig.spreadsheetId||"";
+$("cloudSave").addEventListener("click",()=>{if(!window.VesselCloud){$("cloudStatus").textContent="Cloud sync script is not ready. Refresh the page.";return}window.VesselCloud.saveConfig({clientId:$("cloudClientId").value,spreadsheetId:$("cloudSheetId").value})});
+$("cloudSync").addEventListener("click",()=>{if(!window.VesselCloud){$("cloudStatus").textContent="Cloud sync script is not ready. Refresh the page.";return}window.VesselCloud.connect().then(()=>{render();$("cloudStatus").textContent="SYNC COMPLETE // LOCAL RECORDS MERGED WITH GOOGLE SHEETS"}).catch(e=>{$("cloudStatus").textContent="SYNC ERROR: "+e.message})});
+window.addEventListener("vesselcloudsynced",render);
 </script><script src="cloud-sync.js"></script>
 </body></html>
