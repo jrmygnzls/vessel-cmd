@@ -67,6 +67,10 @@ export default {
     await write(token,id,"VESSEL_DIRECTORY",[],D);
     return response({ok:true,vessels:0,directory:[]},200,origin);
    }
+   if(body.action==="clearAll"){
+    await Promise.all([write(token,id,"INCIDENT_HISTORY",[],H),write(token,id,"VESSEL_DIRECTORY",[],D)]);
+    return response({ok:true,incidents:0,vessels:0,history:[],directory:[]},200,origin);
+   }
    const [remoteH,remoteD]=await Promise.all([read(token,id,"INCIDENT_HISTORY",H),read(token,id,"VESSEL_DIRECTORY",D)]);
    const mergedH=mergeH(remoteH,history),mergedD=mergeD(remoteD,directory);
    await write(token,id,"INCIDENT_HISTORY",mergedH,H);
