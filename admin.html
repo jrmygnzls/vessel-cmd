@@ -31,6 +31,7 @@ body:not(.admin-unlocked) .wrap{display:none}
 <header class="top"><div><div class="brand">VESSEL-CMD <span class="muted">//</span> ADMIN</div><div class="sub">INCIDENT RECORDS // VESSEL DIRECTORY // UTC</div></div><div class="actions"><a class="link" href="index.html">MAIN DASHBOARD</a><a class="link" href="incident-report.html">INCIDENT REPORT</a><a class="link" href="history.html">INCIDENT HISTORY</a><a class="link" href="vessels.html">VESSEL DIRECTORY</a></div></header>
 <section class="panel"><div class="bar"><span>00 // PRIVATE GOOGLE SHEETS DATABASE</span><span>OAUTH // PRIVATE ACCESS</span></div><div class="body"><div class="actions"><input id="cloudWorkerUrl" type="url" placeholder="Cloudflare Worker URL" autocomplete="off"><input id="cloudSyncKey" type="password" placeholder="Private sync key" autocomplete="new-password"><input id="cloudSheetId" type="text" placeholder="Google Spreadsheet ID or URL" autocomplete="off"><button class="primary" id="cloudSave">SAVE &amp; TEST AUTO SYNC</button><button id="cloudSync">SYNC NOW</button></div><div class="hint" id="cloudStatus">Configure your Cloudflare Worker URL, private sync key and Google Spreadsheet ID. Sync runs automatically when records change and when pages open.</div><div class="hint">Required spreadsheet tabs: INCIDENT_HISTORY and VESSEL_DIRECTORY. Share the private spreadsheet with the service-account email configured in Cloudflare. Never put the service-account JSON or private key in GitHub.</div></div></section>\n<section class="panel"><div class="bar"><span>01 // ADMIN OVERVIEW</span><span id="utcClock">UTC</span></div><div class="body"><div class="stats"><div>INCIDENT RECORDS<br><strong id="incidentCount">0</strong></div><div>VESSEL RECORDS<br><strong id="vesselCount">0</strong></div><div>CONTACTS SAVED<br><strong id="contactCount">0</strong></div><div>FILTERED ROWS<br><strong id="shownCount">0</strong></div></div><div class="actions"><input id="search" type="search" placeholder="Search all stored fields: vessel, MMSI, asset, ticket, contact..."><button class="primary" id="exportAll">EXPORT ALL DATA (CSV)</button><button id="refresh">REFRESH</button></div><div class="hint">This page displays all incident-history fields and saved vessel-directory/contact fields available locally and in your connected private Google Sheets database. This is an admin view, not a secure login: anyone with access to this browser profile can view the records.</div></div></section>
 <section class="panel"><div class="bar"><span>02 // ALL INCIDENT INPUTS &amp; AIS DETAILS</span><span>NEWEST FIRST // UTC TIMESTAMPS</span></div><div class="body"><div class="table-wrap"><table><thead id="head"></thead><tbody id="rows"><tr><td class="empty">No incident records saved in this browser.</td></tr></tbody></table></div></div></section>
+<section class="panel"><div class="bar"><span>03 // DANGER ZONE</span><span>VESSEL DIRECTORY ONLY</span></div><div class="body"><div class="actions"><input id="clearDirectoryPassword" type="password" placeholder="Re-enter admin password" autocomplete="current-password"><button id="clearDirectoryBtn">CLEAR VESSEL DIRECTORY</button></div><div class="hint">Requires your admin password again. This removes vessel directory records from this browser and the VESSEL_DIRECTORY spreadsheet tab. Incident history, spreadsheet tabs, headers and formatting are preserved.</div><div class="hint" id="clearDirectoryStatus" role="status"></div></div></section>
 <div class="footer">VESSEL-CMD // ADMIN VIEW // EXPORT REGULARLY FOR BACKUP</div></div>
 <script>
 const HISTORY_KEY="vesselCmdIncidentHistory",DIRECTORY_KEY="vesselCmdDirectory",$=id=>document.getElementById(id);
@@ -42,6 +43,28 @@ function render(){const all=rows(),q=$("search").value.trim().toLowerCase(),filt
 function csv(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}
 function exportAll(){const data=rows();if(!data.length){alert("No incident data is available to export.");return}const lines=[columns.map(([,label])=>csv(label)).join(","),...data.map(r=>columns.map(([k])=>csv(k==="savedAt"?utc(r[k]):r[k])).join(","))];const blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="vessel-cmd-admin-export-"+new Date().toISOString().slice(0,10)+".csv";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)}
 function tick(){$("utcClock").textContent=utc(new Date().toISOString())}
+
+$("clearDirectoryBtn").addEventListener("click",async()=>{
+ const status=$("clearDirectoryStatus"),button=$("clearDirectoryBtn"),password=$("clearDirectoryPassword").value;
+ status.textContent="";
+ if(!password){status.textContent="ADMIN PASSWORD REQUIRED.";return}
+ const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(password));
+ const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+ $("clearDirectoryPassword").value="";
+ if(hash!==PASSWORD_HASH){status.textContent="ACCESS DENIED // INCORRECT ADMIN PASSWORD";return}
+ if(!confirm("PERMANENTLY CLEAR ALL VESSEL DIRECTORY RECORDS from the website and VESSEL_DIRECTORY spreadsheet tab? Incident history and spreadsheet structure will remain untouched."))return;
+ const c=(()=>{try{return JSON.parse(localStorage.getItem("vesselCmdCloudConfig")||"{}")}catch{return {}}})();
+ if(!c.workerUrl||!c.syncKey||!c.spreadsheetId){status.textContent="CLOUD SYNC NOT CONFIGURED // NO DATA WAS CLEARED";return}
+ button.disabled=true;button.textContent="CLEARING...";
+ try{
+  const r=await fetch(String(c.workerUrl).replace(/\/$/,""),{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+c.syncKey},body:JSON.stringify({action:"clearDirectory",spreadsheetId:c.spreadsheetId})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.ok)throw Error(j.error||"Clear request failed ("+r.status+").");
+  localStorage.setItem("vesselCmdDirectory","[]");
+  status.textContent="CLEARED // 0 VESSELS // INCIDENT HISTORY AND SPREADSHEET HEADERS PRESERVED";
+  render();
+ }catch(e){status.textContent="CLEAR FAILED: "+e.message+" // WEBSITE DATA WAS NOT CHANGED";}finally{button.disabled=false;button.textContent="CLEAR VESSEL DIRECTORY"}
+});
 $("search").addEventListener("input",render);$("refresh").addEventListener("click",()=>{render();tick()});$("exportAll").addEventListener("click",exportAll);window.addEventListener("storage",render);tick();setInterval(tick,1000);render();
 const savedCloudConfig=(()=>{try{return JSON.parse(localStorage.getItem("vesselCmdCloudConfig")||"{}")}catch{return {}}})();
 $("cloudWorkerUrl").value=savedCloudConfig.workerUrl||"";
