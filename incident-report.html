@@ -180,7 +180,7 @@ $("copyBoth").addEventListener("click",async()=>{try{await navigator.clipboard.w
 function saveVesselDirectory(){
  const key="vesselCmdDirectory";let rows=[];try{rows=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(rows))rows=[]}catch{rows=[]}
  const mmsi=$("mmsi").value.trim(),i=rows.findIndex(x=>String(x.mmsi||"")===mmsi),old=i>=0?rows[i]:{};
- const record={...old,vesselName:$("vesselName").value.trim(),mmsi,imo:$("dImo").textContent,flag:$("dFlag").textContent,vesselType:$("dType").textContent,latitude:$("latitude").value.trim()||$("dLat").textContent,longitude:$("longitude").value.trim()||$("dLon").textContent,lastSearched:new Date().toISOString()};
+ const record={...old,vesselName:$("vesselName").value.trim(),mmsi,imo:$("dImo").textContent,flag:$("dFlag").textContent,vesselType:$("dType").textContent,latitude:$("latitude").value.trim()||$("dLat").textContent,longitude:$("longitude").value.trim()||$("dLon").textContent,lastSearched:new Date().toISOString(),website:old.website||""};
  if(i>=0)rows.splice(i,1);rows.unshift(record);try{localStorage.setItem(key,JSON.stringify(rows))}catch(e){console.warn("Directory save failed",e)}
 }
 const VESSEL_DIRECTORY_KEY="vesselCmdDirectory";
