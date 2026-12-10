@@ -13,7 +13,7 @@
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div><div class="brand">VESSEL-CMD <span class="muted">//</span> INCIDENT REPORT</div><div class="sub">VESSEL EVENT DETAILS &amp; COPY-READY REPORT FORMAT</div></div><div class="actions" style="margin:0"><a class="link" href="history.html">OPEN INCIDENT HISTORY ↗</a><a class="link" href="vessels.html">VESSEL DIRECTORY ↗</a><div class="status"><span class="led"></span>LOCAL FORM // BROWSER MODE</div></div></header>
+<header class="top"><div><div class="brand">VESSEL-CMD <span class="muted">//</span> INCIDENT REPORT</div><div class="sub">VESSEL EVENT DETAILS &amp; COPY-READY REPORT FORMAT</div></div><div class="actions" style="margin:0"><a class="link" href="history.html">OPEN INCIDENT HISTORY ↗</a><a class="link" href="admin.html">ADMIN ↗</a><a class="link" href="vessels.html">VESSEL DIRECTORY ↗</a><div class="status"><span class="led"></span>LOCAL FORM // BROWSER MODE</div></div></header>
 <section class="panel">
 <div class="bar"><span>01 // INCIDENT INPUT</span><span>EDITABLE FIELDS</span></div>
 <div class="body">
@@ -35,7 +35,7 @@
 <option>IFA2000_Guard_Area</option>
 </select></div>
 <div class="field"><label for="haloTicket">HALO TICKET</label><input id="haloTicket" placeholder=" "></div>
-<div class="field"><label for="dateTime">DATE AND TIME</label><input id="dateTime" type="text" placeholder="Paste date and time" autocomplete="off"></div>
+<div class="field"><label for="dateTime">DATE AND TIME (UTC)</label><input id="dateTime" type="text" placeholder="Enter date and time in UTC" autocomplete="off"></div>
 </div>
 <div class="actions"><button class="primary" id="lookupBtn">▶ LOOK UP VESSEL DETAILS</button><button id="clearBtn">CLEAR FORM</button><a class="link" href="https://www.marinetraffic.com/" target="_blank" rel="noopener noreferrer">OPEN MARINETRAFFIC ↗</a></div>
 <div class="notice" id="message" role="status">READY. Enter the incident details manually, or look up a vessel by MMSI. Date/time and Halo ticket are intentionally blank.</div>
@@ -158,14 +158,14 @@ async function lookup(){
   const f=data.type==="Feature"?data:(data.features&&data.features[0]);if(!f)throw new Error("No vessel feature returned.");
   const p=f.properties||{},q=p.particulars||{},c=f.geometry&&f.geometry.coordinates;
   const lon=Array.isArray(c)?c[0]:null,lat=Array.isArray(c)?c[1]:null;
-  const name=p.name||p.vessel_name||q.name,m=p.mmsi||f.id||mmsi,seen=p.seen||p.last_seen||p.timestamp||p.position_time;
-  detail("dName",name);detail("dMmsi",m);detail("dImo",p.imo,q.imo);detail("dCall",p.callsign,p.call_sign,q.callsign,q.call_sign);detail("dFlag",p.flag,q.flag);detail("dType",p.ship_type,p.type_name,q.ship_type,q.type);
+  const name=[p.name,p.vessel_name,q.name].find(x=>x!==undefined&&x!==null&&String(x).trim()&&!/^8{5,}$/.test(String(x).trim()))||"",m=p.mmsi||f.id||mmsi,seen=p.seen||p.last_seen||p.timestamp||p.position_time;
+  detail("dName",name||$("vesselName").value.trim()||null);detail("dMmsi",m);detail("dImo",p.imo,q.imo);detail("dCall",p.callsign,p.call_sign,q.callsign,q.call_sign);detail("dFlag",p.flag,q.flag);detail("dType",p.ship_type,p.type_name,q.ship_type,q.type);
   set("dSeen",seen?utcStamp(seen):null);set("dAge",seen?age(seen):null);
   detail("dLat",lat);detail("dLon",lon);detail("dSog",p.sog===undefined?null:p.sog+" kn");detail("dCog",p.cog===undefined?null:p.cog+"°");detail("dHeading",p.heading===undefined?null:p.heading+"°");detail("dNav",p.nav_description,p.nav_status,p.navigation_status);detail("dDest",p.destination,q.destination);
   detail("dOwner",p.registered_owner,q.registered_owner,p.owner);detail("dBeneficial",p.beneficial_owner,q.beneficial_owner);detail("dManager",p.ship_manager,q.ship_manager,p.manager);detail("dIsm",p.ism_manager,q.ism_manager);detail("dOperator",p.operator,q.operator);
   detail("dBuilt",p.year_built,q.year_built,q.built);detail("dGt",p.gross_tonnage,q.gross_tonnage,q.gt);detail("dDwt",p.deadweight,q.deadweight,q.dwt);detail("dLength",p.length,q.length);detail("dBreadth",p.breadth,q.breadth,q.beam);detail("dDraft",p.draft,q.draft);detail("dShipyard",p.shipyard,q.shipyard,q.builder);
   detail("dTelex",p.telex,p.ntlx,q.telex,q.ntlx,"NOT SUPPLIED / UNVERIFIED");detail("dInmarsat",p.inmarsat,q.inmarsat);detail("dPhone",p.satellite_phone,q.satellite_phone,p.phone);detail("dContact",[p.email||q.email,p.fax||q.fax].filter(Boolean).join(" / "));
-  if(name && String(name).trim() && String(name).trim()!=="88888")$("vesselName").value=name;
+  if(name)$("vesselName").value=name;
   $("recordStatus").textContent="RECORD FOUND";$("lookupNote").textContent="AIS record returned. Position and report time are from the returned AIS data; check report age. Owner, particulars and contact fields may not be included in this public feed."; $("lookupNote").className="notice";
   refreshFormats();saveIncidentHistory();saveVesselDirectory();$("message").className="notice";
  }catch(e){$("recordStatus").textContent="LOOKUP FAILED";$("lookupNote").textContent=e.message;$("lookupNote").className="notice error";$("message").textContent="ERROR: "+e.message;$("message").className="notice error"}
