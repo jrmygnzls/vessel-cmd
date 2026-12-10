@@ -2,7 +2,7 @@
 (()=>{"use strict";
 const HISTORY_KEY="vesselCmdIncidentHistory",DIRECTORY_KEY="vesselCmdDirectory",CONFIG_KEY="vesselCmdCloudConfig";
 const H=["savedAt","vesselName","mmsi","latitude","longitude","assetName","haloTicket","incidentDateTime","imo","callSign","flag","vesselType","aisReportUtc","reportAge","speedOverGround","courseOverGround","heading","navigationStatus","destination","registeredOwner","beneficialOwner","shipManager","ismManager","operator","yearBuilt","grossTonnage","deadweight","length","breadth","draft","shipyard","telex","inmarsat","satellitePhone","emailFax","company","contactPerson","phone","email","contactTelex","notes"];
-const D=["vesselName","mmsi","imo","flag","vesselType","lastSearched","latitude","longitude","company","contactPerson","phone","email","website","telex","notes"];
+const D=["vesselName","mmsi","imo","flag","vesselType","lastSearched","latitude","longitude","company","contactPerson","phone","email","telex","notes","website"];
 let busy=false,timer=null,originalSet=localStorage.setItem.bind(localStorage),lastSync=0;
 const cfg=()=>{try{return JSON.parse(localStorage.getItem(CONFIG_KEY)||"{}")}catch{return {}}};
 const load=k=>{try{const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[]}catch{return []}};
