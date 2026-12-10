@@ -69,7 +69,7 @@ function render(){
   const tr=document.createElement("tr");
   ["savedAt","vesselName","mmsi","latitude","longitude","assetName","haloTicket","incidentDateTime","imo","flag","vesselType","aisReportUtc","speedOverGround","courseOverGround","destination","registeredOwner","shipManager","telex"].forEach(key=>{
    const td=document.createElement("td");let value=displayValue(row[key]);
-   if(key==="savedAt"&&value){const d=new Date(value);value=Number.isNaN(d.getTime())?value:d.toLocaleString();}
+   if(key==="savedAt"&&value){const d=new Date(value);value=Number.isNaN(d.getTime())?value:d.toLocaleString("en-GB",{timeZone:"UTC",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})+" UTC";}
    td.textContent=value||"—";tr.appendChild(td);
   });
   body.appendChild(tr);
