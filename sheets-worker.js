@@ -63,6 +63,10 @@ export default {
    if(JSON.stringify(body).length>1500000)return response({error:"Sync payload is too large."},413,origin);
    const token=await googleToken(env);
    await setup(token,id);
+   if(body.action==="clearDirectory"){
+    await write(token,id,"VESSEL_DIRECTORY",[],D);
+    return response({ok:true,vessels:0,directory:[]},200,origin);
+   }
    const [remoteH,remoteD]=await Promise.all([read(token,id,"INCIDENT_HISTORY",H),read(token,id,"VESSEL_DIRECTORY",D)]);
    const mergedH=mergeH(remoteH,history),mergedD=mergeD(remoteD,directory);
    await write(token,id,"INCIDENT_HISTORY",mergedH,H);
