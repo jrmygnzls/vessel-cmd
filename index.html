@@ -388,5 +388,6 @@ $("copyCsvBtn").addEventListener("click",()=>copyText([current?.name||"Vessel na
 $("mmsi").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
 const queryMmsi=new URLSearchParams(location.search).get("mmsi");if(queryMmsi&&/^\d{9}$/.test(queryMmsi)){$("mmsi").value=queryMmsi;search();}
 </script>
+<script src="cloud-sync.js"></script>
 </body>
 </html>
