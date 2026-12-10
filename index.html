@@ -32,16 +32,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111416;padding:12px;
     <a class="linkbtn" href="https://www.marinetraffic.com/" target="_blank" rel="noopener noreferrer" title="Open MarineTraffic in a new tab">OPEN MARINETRAFFIC ↗</a>
   </div>
 
-  <section class="quick-access" aria-label="Quick access">
-    <div>
-      <div class="quick-label">QUICK ACCESS // COPY-READY VESSEL POSITION</div>
-      <div class="copyline" id="primaryPositionLine">Vessel name | MMSI | Latitude | Longitude |</div>
-    </div>
-    <div class="quick-actions">
-      <button class="primary" id="topCopyPositionBtn">COPY POSITION LINE</button>
-      <a class="linkbtn primary" href="https://www.inmarsat.com/customer-service/ships-directory/" target="_blank" rel="noopener noreferrer" title="Open Inmarsat Ships Directory in a new tab">OPEN INMARSAT SHIPS DIRECTORY ↗</a>
-    </div>
-  </section>
 
       <div class="panel">
         <div class="bar"><span>00 // REFERENCE SOURCES</span><span>OPEN LINKS</span></div>
@@ -144,9 +134,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111416;padding:12px;
             <div class="k">NAVIGATION STATUS</div><div class="v" id="vNav">—</div>
             <div class="k">DESTINATION</div><div class="v" id="vDest">—</div>
           </div>
-          <div class="section-title" style="margin-top:18px">COPY-READY POSITION STRING</div>
-          <div class="copyline" id="copyLine">Vessel name | MMSI | Latitude | Longitude |</div>
-          <div class="actions"><button class="primary" id="copyPositionBtn">Copy position</button><button id="copyCsvBtn">Copy CSV row</button></div>
+          <div class="actions"><button id="copyCsvBtn">COPY CSV ROW</button></div>
           <div class="small" style="margin-top:9px">Coordinates are copied as decimal degrees. All report timestamps are displayed in UTC. The age is calculated from the AIS position timestamp, not from when this page was opened.</div>
         </div>
       </div>
@@ -182,7 +170,6 @@ function clearResults(){
   $("cableResults").textContent="Run a vessel lookup to calculate nearby submarine cable routes.";
   $("cableResults").className="notice";
   $("copyLine").textContent="Vessel name | MMSI | Latitude | Longitude |";
-  $("primaryPositionLine").textContent="Vessel name | MMSI | Latitude | Longitude |";
   $("resultTag").textContent="NO RESULT"; $("matchNote").textContent="No vessel selected. Results will appear here.";
   $("raw").textContent="No response yet."; current=null;
 }
@@ -361,7 +348,6 @@ function render(feature, raw, requestedMmsi){
   setDetail("vContact",[p.email || part.email,p.fax || part.fax].filter(Boolean).join(" / "));
   const line=[safe(name),safe(mmsi),"Latitude "+(lat===null?"":safe(lat)),"Longitude "+(lon===null?"":safe(lon))].join(" | ")+" |";
   $("copyLine").textContent=line;
-  $("primaryPositionLine").textContent=line;
   $("resultTag").textContent="RECORD FOUND";
   let note="Record returned by Open Waters AIS. Verify the report timestamp before using the coordinates.";
   if(requestedMmsi && String(mmsi)!==requestedMmsi) note+=" MMSI does not match the supplied MMSI.";
@@ -398,7 +384,6 @@ $("saveContactBtn").addEventListener("click",()=>{if(!current||!current.mmsi||cu
 $("searchBtn").addEventListener("click",search);
 $("clearBtn").addEventListener("click",()=>{$("mmsi").value="";clearResults();showMessage("INPUTS CLEARED. READY.","");});
 $("copyPositionBtn").addEventListener("click",()=>copyText($("copyLine").textContent,"POSITION LINE"));
-$("topCopyPositionBtn").addEventListener("click",()=>copyText($("primaryPositionLine").textContent,"POSITION LINE"));
 $("copyCsvBtn").addEventListener("click",()=>copyText([current?.name||"Vessel name",current?.mmsi||"MMSI",current?.lat||"Latitude",current?.lon||"Longitude"].join(","),"CSV ROW"));
 $("mmsi").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
 const queryMmsi=new URLSearchParams(location.search).get("mmsi");if(queryMmsi&&/^\d{9}$/.test(queryMmsi)){$("mmsi").value=queryMmsi;search();}
