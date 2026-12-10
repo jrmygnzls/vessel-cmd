@@ -188,7 +188,7 @@ function readVesselDirectory(){try{const x=JSON.parse(localStorage.getItem(VESSE
 function writeIncidentDirectory(){
  const rows=readVesselDirectory(),mmsi=$("mmsi").value.trim();if(!mmsi)return;
  const i=rows.findIndex(x=>String(x.mmsi||"")===mmsi),old=i>=0?rows[i]:{};
- const row={...old,vesselName:$("vesselName").value.trim(),mmsi,imo:$("dImo").textContent,flag:$("dFlag").textContent,vesselType:$("dType").textContent,latitude:$("latitude").value.trim()||$("dLat").textContent,longitude:$("longitude").value.trim()||$("dLon").textContent,lastSearched:new Date().toISOString()};
+ const row={...old,vesselName:$("vesselName").value.trim(),mmsi,imo:$("dImo").textContent,flag:$("dFlag").textContent,vesselType:$("dType").textContent,latitude:$("latitude").value.trim()||$("dLat").textContent,longitude:$("longitude").value.trim()||$("dLon").textContent,lastSearched:new Date().toISOString(),website:old.website||""};
  if(i>=0)rows.splice(i,1);rows.unshift(row);localStorage.setItem(VESSEL_DIRECTORY_KEY,JSON.stringify(rows));loadIncidentContact(row);
 }
 function loadIncidentContact(row){$("icCompany").value=row.company||"";$("icPerson").value=row.contactPerson||"";$("icPhone").value=row.phone||"";$("icEmail").value=row.email||"";$("icWebsite").value=row.website||"";$("icTelex").value=row.telex||"";$("icNotes").value=row.notes||"";}
