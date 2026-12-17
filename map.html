@@ -53,7 +53,7 @@ function message(t,type=""){ $("message").textContent=t;$("message").className="
 function readSaved(){try{const x=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(x)?x.filter(v=>/^\d{9}$/.test(String(v))):[]}catch{return [];}}
 function save(){localStorage.setItem(KEY,JSON.stringify([...records.keys()]));}
 function featureOf(d){if(d?.type==="Feature")return d;if(Array.isArray(d?.features)&&d.features.length)return d.features[0];return null;}
-function dateOf(v){if(!v)return null;const d=new Date(v);return Number.isNaN(d.getTime())?null:d;}
+function dateOf(v){if(v===undefined||v===null||v==="")return null;const n=typeof v==="number"?(v<1e12?v*1000:v):null;const d=new Date(n===null?v:n);return Number.isNaN(d.getTime())?null:d;}
 function ageOf(d){if(!d)return "TIME UNKNOWN";const s=Math.max(0,Math.floor((Date.now()-d.getTime())/1000));if(s<3600)return Math.floor(s/60)+" min ago";if(s<86400)return Math.floor(s/3600)+" hr ago";return Math.floor(s/86400)+" day(s) ago";}
 function markerFor(r){const stale=!r.seenDate||Date.now()-r.seenDate.getTime()>30*60*1000;const cls="ship-marker"+(stale?" stale":"")+(selected===r.mmsi?" selected":"");return L.divIcon({className:"",html:'<div class="'+cls+'">◆</div>',iconSize:[24,24],iconAnchor:[12,12]});}
 function position(r){return [r.lat,r.lon];}
