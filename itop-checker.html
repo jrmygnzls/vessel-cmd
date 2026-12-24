@@ -63,11 +63,58 @@ function buildRecords(text){
   return {data,errors,rowNumber:index+1,raw:row};
  });
 }
+function getTicketSequence(ticket){
+ const value=String(ticket??"").trim();
+ const match=value.match(/^(.*?)(\d+)$/);
+ if(!match)return null;
+ try{return {prefix:match[1],number:BigInt(match[2]),width:match[2].length}}catch{return null}
+}
+function findMissingTicketNumbers(rows){
+ const groups=new Map();
+ rows.forEach(r=>{
+  const parsed=getTicketSequence(r.data[0]);
+  if(!parsed)return;
+  if(!groups.has(parsed.prefix))groups.set(parsed.prefix,new Map());
+  const group=groups.get(parsed.prefix);
+  const existing=group.get(parsed.number.toString());
+  if(!existing||parsed.width>existing.width)group.set(parsed.number.toString(),parsed);
+ });
+ const missing=[];
+ for(const [prefix,group] of groups){
+  const nums=[...group.values()].sort((a,b)=>a.number<b.number?-1:a.number>b.number?1:0);
+  for(let i=1;i<nums.length;i++){
+   const start=nums[i-1].number+1n,end=nums[i].number-1n;
+   if(end<start)continue;
+   missing.push({prefix,start,end,count:end-start+1n,width:Math.max(nums[i-1].width,nums[i].width)});
+  }
+ }
+ return missing;
+}
+function formatTicketNumber(prefix,n,width){return prefix+n.toString().padStart(width,"0")}
+function renderMissingTickets(rows){
+ const gaps=findMissingTicketNumbers(rows);
+ const total=gaps.reduce((sum,g)=>sum+g.count,0n);
+ $("missingTicketCount").textContent=total.toString();
+ $("missingTicketStatus").textContent=gaps.length?gaps.length+" GAP RANGE(S)":"NO GAPS FOUND";
+ const root=$("missingTicketList");root.replaceChildren();
+ if(!rows.length){root.textContent="Paste ticket rows into RAW to check for missing numbers.";return}
+ if(!gaps.length){root.textContent="NO MISSING TICKET NUMBERS DETECTED IN THE PROVIDED SEQUENCE.";return}
+ const summary=document.createElement("div");summary.className="notice bad";summary.textContent=total.toString()+" missing ticket number(s) detected across "+gaps.length+" gap range(s).";root.append(summary);
+ const list=document.createElement("div");list.style.marginTop="8px";
+ gaps.forEach(g=>{
+  const line=document.createElement("div");line.style.cssText="padding:6px 0;border-bottom:1px solid #3a3f43";
+  const range=document.createElement("strong");range.textContent=g.start===g.end?formatTicketNumber(g.prefix,g.start,g.width):formatTicketNumber(g.prefix,g.start,g.width)+" – "+formatTicketNumber(g.prefix,g.end,g.width);
+  const count=document.createElement("span");count.className="muted";count.textContent=" ("+g.count.toString()+" missing)";
+  line.append(range,count);list.append(line);
+ });
+ root.append(list);
+}
 function render(){
  const text=$("rawInput").value;
  try{localStorage.setItem(STORE_KEY,text)}catch{}
  records=buildRecords(text);
- const total=records.length,valid=records.filter(r=>!r.errors.length).length,bad=total-valid;\n renderMissingTickets(records);
+ const total=records.length,valid=records.filter(r=>!r.errors.length).length,bad=total-valid;
+ renderMissingTickets(records);
  $("rawCount").textContent=total+" ROWS";
  $("cleanCount").textContent=total+" RECORDS";
  $("rawStatus").textContent=total?("LIVE PARSE // "+total+" ROWS // "+valid+" VALID // "+bad+" NEED REVIEW"):"READY // No raw ticket rows loaded.";
