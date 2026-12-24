@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101214">
+<title>VESSEL-CMD // NOTE GENERATOR</title>
+<style>
+:root{--bg:#101214;--panel:#202428;--panel2:#292e32;--line:#45494d;--fg:#e5e7e9;--white:#f2f2f2;--muted:#92989d;--red:#e0a6a6;--yellow:#d6d0a4;--green:#b9c9bd;--font:Consolas,"Cascadia Code","Courier New",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#171a1d 0%,var(--bg) 45%);color:var(--fg);font:12px/1.45 var(--font)}
+.wrap{max-width:1180px;margin:auto;padding:10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:10px}
+.brand{font-size:17px;font-weight:bold;letter-spacing:2px;color:var(--white)}
+.sub,.muted,.hint{color:var(--muted)}
+.sub{font-size:10px;letter-spacing:1.2px;margin-top:3px}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav a,.link,button{display:inline-block;padding:7px 9px;border:1px solid #555b60;border-radius:4px;background:#292e32;color:var(--white);font:inherit;font-size:10px;text-decoration:none;cursor:pointer}
+.nav a:hover,.link:hover,button:hover{background:#363c41;border-color:#c4c9cd}
+.nav a.active{background:#d9dcdf;color:#171a1c;border-color:#d9dcdf}
+.panel{border:1px solid var(--line);background:linear-gradient(180deg,#202428,#191d20);border-radius:5px;overflow:hidden;margin-bottom:9px;box-shadow:0 8px 25px #0004}
+.bar{padding:8px 10px;background:#292e32;border-bottom:1px solid var(--line);color:var(--white);font-size:10px;letter-spacing:1.3px;display:flex;justify-content:space-between;gap:8px}
+.body{padding:11px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{min-width:0}
+.field.full{grid-column:1/-1}
+label{display:block;color:var(--muted);font-size:10px;letter-spacing:.7px;margin:0 0 5px}
+input,select,textarea{width:100%;min-width:0;background:#111416;border:1px solid #555b60;border-radius:4px;padding:9px;color:var(--fg);font:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#c7cbd0;box-shadow:0 0 0 2px #c7cbd020}
+input::placeholder,textarea::placeholder{color:#747b80}
+select{color-scheme:dark}
+.hint{font-size:10px;line-height:1.55;margin-top:5px}
+.zone-options,.risk-options{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice span{display:block;text-align:center;border:1px solid #555b60;border-radius:4px;background:#111416;padding:9px 6px;cursor:pointer;color:#cfd3d6}
+.choice input:checked+span{border-color:#d4d8db;background:#30363a;color:#fff;box-shadow:inset 0 0 0 1px #d4d8db}
+.choice.red input:checked+span{border-color:var(--red)}
+.choice.yellow input:checked+span{border-color:var(--yellow)}
+.choice.green input:checked+span{border-color:var(--green)}
+.risk-options{grid-template-columns:1fr 1fr}
+.risk-options .choice input:checked+span{background:#30363a}
+.risk-options .risk input:checked+span{border-color:var(--red);color:#f0d0d0}
+.risk-options .norisk input:checked+span{border-color:var(--green);color:#d6e4da}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+button.primary{background:#d9dcdf;color:#171a1c;border-color:#d9dcdf}
+button:disabled{opacity:.5;cursor:wait}
+.output{border:1px dashed #646b70;background:#111416;border-radius:4px;padding:12px;min-height:94px;overflow-wrap:anywhere;color:#f2f2f2;font-size:12px;white-space:pre-wrap}
+.output-label{font-size:10px;color:var(--muted);letter-spacing:1px;margin:0 0 7px}
+.status{border:1px solid #555b60;background:#24292d;padding:8px 10px;border-radius:4px;color:#d5d8da;font-size:10px;margin-top:9px;min-height:34px}
+.status.ok{border-color:#65766b;color:#d6e4da}
+.status.error{border-color:#826666;color:#f0caca}
+.bow-panel{border:1px solid #45494d;border-radius:4px;padding:10px;background:#1a1e21}
+.bow-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.footer{text-align:center;color:#7f878d;font-size:10px;border-top:1px solid var(--line);padding-top:12px;margin:18px 0 4px}
+@media(max-width:700px){.top{align-items:flex-start;flex-direction:column}.nav{width:100%}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.zone-options{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div><div class="brand">VESSEL-CMD <span class="muted">// NOTE GENERATOR</span></div><div class="sub">VESSEL MOVEMENT &amp; SUBSEA CABLE RISK NOTES</div></div>
+  <nav class="nav">
+    <a href="index.html">VESSEL LOOKUP</a>
+    <a href="map.html">VESSEL &amp; CABLE MAP</a>
+    <a href="incident-report.html">INCIDENT REPORT</a>
+    <a href="vessels.html">VESSEL DIRECTORY</a>
+    <a href="history.html">INCIDENT HISTORY</a>
+    <a href="note-generator.html" class="active" aria-current="page">NOTE GENERATOR</a>
+    <a href="admin.html">ADMIN</a>
+  </nav>
+</header>
+
+<section class="panel">
+  <div class="bar"><span>01 // VESSEL &amp; MOVEMENT DETAILS</span><span>NOTE BUILDER</span></div>
+  <div class="body">
+    <div class="grid">
+      <div class="field">
+        <label for="vesselType">VESSEL TYPE</label>
+        <select id="vesselType">
+          <option>Fishing vessel</option><option>Small fishing vessel</option><option>Cargo vessel</option><option>Tanker vessel</option><option>Container vessel</option><option>High-speed vessel</option><option>Tugboat</option><option>Service vessel</option><option>Small vessel</option><option>Unknown vessel</option><option>Other vessel</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="movement">MOVEMENT DESCRIPTION</label>
+        <select id="movement">
+          <option value="through">Moving through the zone</option>
+          <option value="within">Moving within the zone</option>
+          <option value="parallel">Moving parallel to the cable route</option>
+          <option value="across">Moving across the cable route</option>
+          <option value="boundary">Moving along the zone boundary</option>
+          <option value="approaching">Approaching the cable route</option>
+          <option value="away">Moving away from the cable route</option>
+          <option value="entering">Entering the zone</option>
+          <option value="exiting">Exiting the zone</option>
+          <option value="drifting">Drifting within the zone</option>
+          <option value="stationary">Maintaining position / Possible anchoring</option>
+          <option value="repeated">Making repeated passes</option>
+          <option value="crossed-exited">Crossed the cable route and exited the geofence</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>GEOFENCE ZONE</label>
+        <div class="zone-options" role="radiogroup" aria-label="Geofence zone">
+          <label class="choice red"><input type="radio" name="zone" value="Red" checked><span>RED</span></label>
+          <label class="choice yellow"><input type="radio" name="zone" value="Yellow"><span>YELLOW</span></label>
+          <label class="choice green"><input type="radio" name="zone" value="Green"><span>GREEN</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="activity">ACTIVITY OBSERVATION</label>
+        <select id="activity">
+          <option>No apparent trawling pattern observed</option>
+          <option>No apparent anchoring activity observed</option>
+          <option>No suspicious activity observed</option>
+          <option>Movement pattern consistent with fly-shooting activity</option>
+          <option>Possible trawling activity observed</option>
+          <option>Possible anchoring activity observed</option>
+          <option>Fishing activity observed</option>
+          <option>Repeated movement observed</option>
+          <option>No apparent fishing activity observed</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="speed">SPEED (KNOTS)</label>
+        <input id="speed" type="number" min="0" step="0.1" value="3.3" placeholder="e.g. 3.3">
+      </div>
+      <div class="field">
+        <label for="course">COURSE (DEGREES)</label>
+        <input id="course" type="number" min="0" max="359" step="1" value="42" placeholder="e.g. 042">
+        <div class="hint">The course is formatted as three digits, e.g. 042° or 254°.</div>
+      </div>
+
+      <div class="field full" id="bowSection" hidden>
+        <div class="bow-panel">
+          <label for="bowOrientation">BOW ORIENTATION // FOR ANCHORED OR STATIONARY VESSELS</label>
+          <select id="bowOrientation">
+            <option value="none">Not applicable / Not verified</option>
+            <option value="away">Bow facing away from the asset</option>
+            <option value="toward">Bow facing toward the asset</option>
+            <option value="parallel">Bow facing parallel to the asset</option>
+            <option value="unclear">Bow orientation unclear</option>
+          </select>
+          <div class="hint">Select the vessel's observed bow direction relative to the asset. Do not use course over ground as a substitute for bow orientation.</div>
+        </div>
+      </div>
+
+      <div class="field full">
+        <label>RISK ASSESSMENT</label>
+        <div class="risk-options" role="radiogroup" aria-label="Risk assessment">
+          <label class="choice norisk"><input type="radio" name="risk" value="No risk" checked><span>NO RISK</span></label>
+          <label class="choice risk"><input type="radio" name="risk" value="Risk"><span>RISK</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="bar"><span>02 // COPY-READY VESSEL NOTE</span><span id="noteState">LIVE PREVIEW</span></div>
+  <div class="body">
+    <div class="output-label">GENERATED NOTE</div>
+    <div class="output" id="generatedNote" aria-live="polite"></div>
+    <div class="actions">
+      <button class="primary" id="copyBtn" type="button">COPY NOTE</button>
+      <button id="resetBtn" type="button">RESET FORM</button>
+    </div>
+    <div class="status" id="status" role="status">READY // Adjust the fields to generate a vessel monitoring note.</div>
+  </div>
+</section>
+
+<div class="footer">VESSEL-CMD // NOTE GENERATOR // VERIFY AIS POSITION, TRACK AND BOW ORIENTATION BEFORE REPORTING</div>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const fields = ["vesselType","movement","activity","speed","course","bowOrientation"];
+  function selectedZone(){
+    const chosen = document.querySelector('input[name="zone"]:checked');
+    return chosen ? chosen.value : "Red";
+  }
+  function selectedRisk(){
+    const chosen = document.querySelector('input[name="risk"]:checked');
+    return chosen ? chosen.value : "No risk";
+  }
+  function movementDescription(kind, zone){
+    if(kind === "through") return "moving through the " + zone + " zone";
+    if(kind === "within") return "moving within the " + zone + " zone";
+    if(kind === "parallel") return "moving parallel to the cable route within the " + zone + " zone";
+    if(kind === "across") return "moving across the cable route within the " + zone + " zone";
+    if(kind === "boundary") return "moving along the boundary of the " + zone + " zone";
+    if(kind === "approaching") return "approaching the cable route within the " + zone + " zone";
+    if(kind === "away") return "moving away from the cable route";
+    if(kind === "entering") return "entering the " + zone + " zone";
+    if(kind === "exiting") return "exiting the " + zone + " zone";
+    if(kind === "drifting") return "drifting within the " + zone + " zone";
+    if(kind === "stationary") return "maintaining a position within the " + zone + " zone";
+    if(kind === "repeated") return "making repeated passes within the " + zone + " zone";
+    if(kind === "crossed-exited") return "crossed the cable route and is now outside the geofence";
+    return "moving within the " + zone + " zone";
+  }
+  function courseText(){
+    const raw = $("course").value.trim();
+    if(raw === "") return "";
+    const n = Number(raw);
+    if(!Number.isFinite(n) || n < 0 || n > 359) return "";
+    return String(Math.round(n)).padStart(3,"0");
+  }
+  function bowText(){
+    const value = $("bowOrientation").value;
+    if(value === "away") return "The vessel's bow is facing away from the asset.";
+    if(value === "toward") return "The vessel's bow is facing toward the asset.";
+    if(value === "parallel") return "The vessel's bow is facing parallel to the asset.";
+    if(value === "unclear") return "The vessel's bow orientation is unclear.";
+    return "";
+  }
+  function updateBowVisibility(){
+    const movement = $("movement").value;
+    const activity = $("activity").value.toLowerCase();
+    const show = movement === "stationary" || activity.includes("anchoring");
+    $("bowSection").hidden = !show;
+  }
+  function generate(){
+    updateBowVisibility();
+    const vessel = $("vesselType").value;
+    const movement = $("movement").value;
+    const zone = selectedZone().toLowerCase();
+    const speedRaw = $("speed").value.trim();
+    const speed = speedRaw === "" ? "0.0" : speedRaw;
+    const course = courseText();
+    const activity = $("activity").value;
+    const risk = selectedRisk();
+    const parts = [];
+    let note = vessel + " ";
+    if(movement === "crossed-exited"){
+      note += movementDescription(movement, zone) + " at " + speed + " knots";
+    } else {
+      note += "is " + movementDescription(movement, zone) + " at " + speed + " knots";
+    }
+    if(course) note += " on a " + course + "° course";
+    note += ". " + activity + ".";
+    const bow = bowText();
+    if(!$("bowSection").hidden && bow) note += " " + bow;
+    note += " " + risk + ".";
+    $("generatedNote").textContent = note;
+    $("noteState").textContent = "LIVE PREVIEW";
+    return note;
+  }
+  function setStatus(message, type){
+    $("status").textContent = message;
+    $("status").className = "status" + (type ? " " + type : "");
+  }
+  async function copyNote(){
+    const note = generate();
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        await navigator.clipboard.writeText(note);
+      } else {
+        throw new Error("Clipboard API unavailable");
+      }
+      setStatus("NOTE COPIED TO CLIPBOARD.", "ok");
+    }catch(error){
+      const range = document.createRange();
+      range.selectNodeContents($("generatedNote"));
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      let copied = false;
+      try{ copied = document.execCommand("copy"); }catch(e){}
+      selection.removeAllRanges();
+      setStatus(copied ? "NOTE COPIED TO CLIPBOARD." : "CLIPBOARD BLOCKED. Select the generated note and copy it manually.", copied ? "ok" : "error");
+    }
+  }
+  function reset(){
+    $("vesselType").value = "Fishing vessel";
+    $("movement").value = "through";
+    $("activity").value = "No apparent trawling pattern observed";
+    $("speed").value = "3.3";
+    $("course").value = "42";
+    $("bowOrientation").value = "none";
+    document.querySelector('input[name="zone"][value="Red"]').checked = true;
+    document.querySelector('input[name="risk"][value="No risk"]').checked = true;
+    generate();
+    setStatus("FORM RESET // READY.", "");
+  }
+  fields.forEach(id => $(id).addEventListener("input", generate));
+  fields.forEach(id => $(id).addEventListener("change", generate));
+  document.querySelectorAll('input[name="zone"],input[name="risk"]').forEach(el => el.addEventListener("change", generate));
+  $("copyBtn").addEventListener("click", copyNote);
+  $("resetBtn").addEventListener("click", reset);
+  generate();
+})();
+</script>
+</body>
+</html>
