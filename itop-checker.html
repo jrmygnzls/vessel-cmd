@@ -79,6 +79,17 @@ th{font-size:9px}
  #dashboard .grid2{grid-template-columns:1fr 1fr}
 }
 
+
+/* Keep both missing-sequence panels in a two-column row */
+#dashboard>.panel:nth-of-type(3),
+#dashboard>.panel:nth-of-type(4){grid-column:auto}
+#dashboard>.panel:nth-of-type(5){grid-column:1/-1}
+@media(max-width:650px){
+ #dashboard>.panel:nth-of-type(3),
+ #dashboard>.panel:nth-of-type(4),
+ #dashboard>.panel:nth-of-type(5){grid-column:1}
+}
+
 </style>
 </head>
 <body><div class="wrap">
