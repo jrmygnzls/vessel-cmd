@@ -306,7 +306,7 @@ function exportDashboardExcel(){
  excelSheet("By Status",chartSheet("STATUS",8),[260,130])+
  excelSheet("Clean Data",clean,[150,210,110,170,180,110,160,170,110,160,110,80,90,150,420])+
  "</Workbook>";
- const blob=new Blob(["\\uFEFF"+workbook],{type:"application/vnd.ms-excel;charset=utf-8"});
+ const blob=new Blob(["\uFEFF"+workbook],{type:"application/vnd.ms-excel;charset=utf-8"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="itop-checker-dashboard.xls";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b===btn));["raw","clean","dashboard"].forEach(id=>$(id).classList.toggle("hidden",id!==btn.dataset.tab))}));
