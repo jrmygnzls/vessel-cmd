@@ -303,9 +303,9 @@ function render(){
  renderCleanRows();
  $("totalTickets").textContent=total;$("validTickets").textContent=valid;$("invalidTickets").textContent=bad;
  const good=records.filter(r=>!r.errors.length);
- $("uniqueAssets").textContent=new Set(good.map(r=>r.data[1].toLowerCase())).size;
+ $("uniqueAssets").textContent=new Set(good.map(r=>normalizeAssetName(r.data[1]).toLowerCase())).size;
  $("uniqueAgents").textContent=new Set(good.map(r=>r.data[6].trim().toLowerCase()).filter(Boolean)).size;
- renderAgentWorkload(good);renderChart("assetChart",counts(good,1));renderChart("agentChart",counts(good,6));renderChart("priorityChart",counts(good,10));renderChart("statusChart",counts(good,8));
+ renderAgentWorkload(good);renderChart("assetChart",counts(good,1,normalizeAssetName));renderChart("agentChart",counts(good,6));renderChart("priorityChart",counts(good,10));renderChart("statusChart",counts(good,8));
 }
 
 function updateFilterOptions(){
@@ -364,7 +364,21 @@ function renderCleanRows(){
  });
 }
 
-function counts(rows,index){const map=new Map();rows.forEach(r=>{const key=(r.data[index]||"Unspecified").trim()||"Unspecified";map.set(key,(map.get(key)||0)+1)});return [...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10)}
+function normalizeAssetName(value){
+ const raw=(value||"Unspecified").trim()||"Unspecified";
+ const key=raw.toLowerCase().replace(/\\s+/g," ");
+ const aliases={
+  "sjc2_s4_rp_f":"SJC2_S4_RP_F",
+  "sjc2_s4_rpl_f":"SJC2_S4_RP_F",
+  "exa_qe_north":"EXA_QE_NORTH",
+  "exa_concerto":"EXA_CONCERTO_AUG25",
+  "exa_concerto_aug25":"EXA_CONCERTO_AUG25",
+  "sjc2 cable_route":"SJC2 CABLE_ROUTE",
+  "sjc2 cable":"SJC2 CABLE_ROUTE"
+ };
+ return aliases[key]||raw;
+}
+function counts(rows,index,normalizer){const map=new Map();rows.forEach(r=>{const raw=(r.data[index]||"Unspecified").trim()||"Unspecified";const key=normalizer?normalizer(raw):raw;map.set(key,(map.get(key)||0)+1)});return [...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10)}
 function renderAgentWorkload(rows){
  const root=$("agentWorkload");root.replaceChildren();
  const map=new Map();
@@ -465,9 +479,9 @@ function exportDashboardExcel(){
  const workloadMap=new Map();
  good.forEach(r=>{const name=(r.data[6]||"").trim();if(!name)return;if(!workloadMap.has(name))workloadMap.set(name,{total:0,high:0,low:0});const item=workloadMap.get(name);item.total++;const p=(r.data[10]||"").trim().toLowerCase();if(p==="high")item.high++;if(p==="low")item.low++});
  const workload=[["AGENT","TOTAL TICKETS","HIGH PRIORITY","LOW PRIORITY"],...[...workloadMap.entries()].sort((a,b)=>b[1].total-a[1].total).map(([name,d])=>[name,d.total,d.high,d.low])];
- const chartSheet=(title,index)=>[[title.toUpperCase(),"TICKET COUNT"],...counts(good,index).map(([name,count])=>[name,count])];
+ const chartSheet=(title,index)=>[[title.toUpperCase(),"TICKET COUNT"],...counts(good,index,index===1?normalizeAssetName:null).map(([name,count])=>[name,count])];
  const makeBarRows=(title,index)=>{
-  const data=counts(good,index),max=Math.max(1,...data.map(x=>x[1]));
+  const data=counts(good,index,index===1?normalizeAssetName:null),max=Math.max(1,...data.map(x=>x[1]));
   return [["## "+title.toUpperCase()+" // BAR CHART","TICKET COUNT","VISUAL BAR"],...data.map(([name,value])=>[name,value,"■".repeat(Math.max(1,Math.round(value/max*30)))])];
  };
  const charts=[
