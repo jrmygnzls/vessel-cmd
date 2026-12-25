@@ -156,7 +156,7 @@ function renderCleanRows(){
  filtered.forEach(rec=>{
   const tr=document.createElement("tr");if(rec.errors.length)tr.className="bad";
   rec.data.forEach(v=>{const td=document.createElement("td");td.textContent=v||"—";tr.append(td)});
-  const td=document.createElement("td"),pill=document.createElement("span");pill.className="pill "+(rec.errors.length?"bad":"ok");pill.textContent=rec.errors.length?"CHECK FORMAT":"OK";pill.title=rec.errors.join("; ");td.append(pill);tr.append(td);body.append(tr);
+  const td=document.createElement("td"),pill=document.createElement("span");const hasDuplicateReference=rec.errors.some(error=>error.startsWith("Duplicate Reference No.:"));pill.className="pill "+(rec.errors.length?"bad":"ok");pill.textContent=hasDuplicateReference?"CHECK TICKET":rec.errors.length?"CHECK FORMAT":"OK";pill.title=rec.errors.join("; ");td.append(pill);tr.append(td);body.append(tr);
  });
 }
 
