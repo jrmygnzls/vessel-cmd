@@ -11,8 +11,38 @@
     const hash=await crypto.subtle.digest("SHA-256",bytes);
     return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");
   }
+
+  async function maskedPassword(){
+    if(!document.body) await new Promise(resolve=>document.addEventListener("DOMContentLoaded",resolve,{once:true}));
+    return new Promise(resolve=>{
+      const overlay=document.createElement("div");
+      overlay.style.cssText="position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:18px;font-family:Consolas,'Courier New',monospace";
+      const panel=document.createElement("form");
+      panel.style.cssText="width:min(360px,100%);background:#171a1d;border:1px solid #626a70;border-radius:5px;padding:18px;color:#e5e7e9;box-shadow:0 15px 50px #000";
+      const heading=document.createElement("div");
+      heading.textContent="ADMIN ACCESS REQUIRED";
+      heading.style.cssText="font-size:13px;letter-spacing:1.4px;color:#f2f2f2;margin-bottom:8px;font-weight:bold";
+      const label=document.createElement("label");
+      label.textContent="ENTER THE SHARED PASSWORD";
+      label.style.cssText="display:block;color:#aab1b6;font-size:10px;margin:12px 0 5px";
+      const input=document.createElement("input");
+      input.type="password";input.autocomplete="current-password";input.placeholder="Password";input.required=true;
+      input.style.cssText="width:100%;box-sizing:border-box;background:#0e1113;border:1px solid #626a70;border-radius:4px;padding:10px;color:#f2f2f2;font:13px Consolas,'Courier New',monospace;outline:none";
+      const actions=document.createElement("div");
+      actions.style.cssText="display:flex;gap:8px;justify-content:flex-end;margin-top:14px";
+      const cancel=document.createElement("button");cancel.type="button";cancel.textContent="CANCEL";
+      const submit=document.createElement("button");submit.type="submit";submit.textContent="CONTINUE";
+      for(const b of [cancel,submit]) b.style.cssText="background:#292e32;border:1px solid #626a70;color:#f2f2f2;padding:8px 12px;border-radius:4px;font:11px Consolas,'Courier New',monospace;cursor:pointer";
+      const finish=value=>{overlay.remove();resolve(value)};
+      cancel.addEventListener("click",()=>finish(null));
+      panel.addEventListener("submit",event=>{event.preventDefault();finish(input.value)});
+      overlay.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();finish(null)}});
+      actions.append(cancel,submit);panel.append(heading,label,input,actions);overlay.append(panel);document.body.append(overlay);input.focus();
+    });
+  }
+
   for(let attempt=0;attempt<5;attempt++){
-    const entered=prompt("ADMIN ACCESS REQUIRED\\nEnter the shared password to continue:");
+    const entered=await maskedPassword();
     if(entered===null){location.replace("itop-checker.html");return;}
     if(await digest(entered)===EXPECTED){
       sessionStorage.setItem(KEY,"granted");
