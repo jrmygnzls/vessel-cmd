@@ -523,6 +523,19 @@ function exportDashboardExcel(){
 }
 document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b===btn));["raw","clean","dashboard"].forEach(id=>$(id).classList.toggle("hidden",id!==btn.dataset.tab))}));
 $("rawInput").addEventListener("input",render);
+// Pasting a fresh export replaces the previous RAW dataset instead of appending to it.
+$("rawInput").addEventListener("paste",event=>{
+ event.preventDefault();
+ const pasted=(event.clipboardData||window.clipboardData).getData("text");
+ if(!pasted)return;
+ $("rawInput").value=pasted;
+ referenceExceptions.clear();
+ referenceExceptionTags.clear();
+ saveReferenceExceptions();
+ saveReferenceExceptionTags();
+ render();
+ $("rawStatus").textContent="NEW DATASET LOADED // Previous RAW rows and reference-gap tags cleared.";
+});
 ["cleanSearch","filterAgent","filterPriority","filterStatus","filterFormatCheck","ticketNumberSearch","ticketNumberMin","ticketNumberMax","referenceNumberSearch","referenceNumberMin","referenceNumberMax"].forEach(id=>$(id).addEventListener(["cleanSearch","ticketNumberSearch","ticketNumberMin","ticketNumberMax","referenceNumberSearch","referenceNumberMin","referenceNumberMax"].includes(id)?"input":"change",renderCleanRows));
 document.querySelectorAll("th.sortable").forEach(th=>{
  const activate=()=>{const key=th.dataset.sort;if(numericSort.key===key)numericSort.direction*=-1;else{numericSort.key=key;numericSort.direction=1}renderCleanRows()};
