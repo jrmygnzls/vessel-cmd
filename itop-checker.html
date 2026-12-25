@@ -123,31 +123,30 @@ function findMissingReferenceNumbers(rows){
 }
 function renderMissingReferences(rows){
  const gaps=findMissingReferenceNumbers(rows);
- const active=gaps.filter(g=>!referenceExceptions.has(referenceGapKey(g)));
- const excepted=gaps.filter(g=>referenceExceptions.has(referenceGapKey(g)));
- const total=active.reduce((sum,g)=>sum+g.count,0n);
- const exceptedTotal=excepted.reduce((sum,g)=>sum+g.count,0n);
+ const tagged=gaps.filter(g=>referenceExceptions.has(referenceGapKey(g)));
+ const total=gaps.reduce((sum,g)=>sum+g.count,0n);
+ const taggedTotal=tagged.reduce((sum,g)=>sum+g.count,0n);
  $("missingReferenceCount").textContent=total.toString();
- $("missingReferenceStatus").textContent=active.length?active.length+" ACTIVE GAP(S)":excepted.length?"ALL GAPS EXCEPTED":"NO GAPS FOUND";
+ $("missingReferenceStatus").textContent=gaps.length?gaps.length+" GAP RANGE(S)":"NO GAPS FOUND";
  const root=$("missingReferenceList");root.replaceChildren();
  if(!rows.length){root.textContent="Paste ticket rows into RAW to check for missing reference numbers.";return}
  if(!gaps.length){root.textContent="NO MISSING REFERENCE NUMBERS DETECTED IN THE PROVIDED SEQUENCE.";return}
- const summary=document.createElement("div");summary.className="notice "+(active.length?"bad":"good");summary.textContent=total.toString()+" active missing reference number(s) // "+exceptedTotal.toString()+" excepted as VERENA asset(s).";root.append(summary);
+ const summary=document.createElement("div");summary.className="notice bad";summary.textContent=total.toString()+" missing reference number(s) detected // "+taggedTotal.toString()+" tagged as VERENA asset(s). Tags are labels only and do not affect validation or future data scrubbing.";root.append(summary);
  const list=document.createElement("div");list.style.marginTop="8px";
  gaps.forEach(g=>{
-  const key=referenceGapKey(g),isExcepted=referenceExceptions.has(key);
+  const key=referenceGapKey(g),isTagged=referenceExceptions.has(key);
   const line=document.createElement("div");line.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid #3a3f43";
   const info=document.createElement("div");
   const range=document.createElement("strong");range.textContent=g.start===g.end?formatTicketNumber(g.prefix,g.start,g.width):formatTicketNumber(g.prefix,g.start,g.width)+" – "+formatTicketNumber(g.prefix,g.end,g.width);
   const count=document.createElement("span");count.className="muted";count.textContent=" ("+g.count.toString()+" missing)";
   info.append(range,count);
-  if(isExcepted){const tag=document.createElement("span");tag.className="exception-tag";tag.textContent="EXCEPTED // VERENA ASSET";info.append(tag)}
-  const btn=document.createElement("button");btn.className="exception-btn"+(isExcepted?" active":"");btn.textContent=isExcepted?"UNDO EXCEPTION":"EXCEPT // VERENA ASSET";btn.title=isExcepted?"Return this gap to the missing-reference count":"Exclude this gap from the missing-reference count because it belongs to a VERENA asset";
-  btn.addEventListener("click",()=>{if(isExcepted){referenceExceptions.delete(key)}else{if(!confirm("Exclude this missing reference range as a VERENA asset exception?"))return;referenceExceptions.add(key)}saveReferenceExceptions();renderMissingReferences(records)});
+  if(isTagged){const tag=document.createElement("span");tag.className="exception-tag";tag.textContent="VERENA ASSET";info.append(tag)}
+  const btn=document.createElement("button");btn.className="exception-btn"+(isTagged?" active":"");btn.textContent=isTagged?"REMOVE VERENA TAG":"TAG AS VERENA ASSET";btn.title=isTagged?"Remove the VERENA label":"Add a VERENA asset label; the missing number remains counted and validated";
+  btn.addEventListener("click",()=>{if(isTagged){referenceExceptions.delete(key)}else{referenceExceptions.add(key)}saveReferenceExceptions();renderMissingReferences(records)});
   line.append(info,btn);list.append(line);
  });
  root.append(list);
- if(excepted.length){const note=document.createElement("p");note.className="hint";note.textContent="VERENA exceptions are saved in this browser only. Use UNDO EXCEPTION to include a range in the missing count again.";root.append(note)}
+ if(tagged.length){const note=document.createElement("p");note.className="hint";note.textContent="VERENA is a reference label only. Tagged missing numbers remain included in the missing-reference count and all future data-scrubbing checks.";root.append(note)}
 }
 function renderMissingTickets(rows){
  const gaps=findMissingTicketNumbers(rows);
