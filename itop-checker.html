@@ -237,8 +237,8 @@ function findMissingReferenceNumbers(rows){
 }
 function renderMissingReferences(rows){
  const allGaps=findMissingReferenceNumbers(rows);
- const bothTagged=g=>referenceExceptions.has(referenceGapKey(g))&&referenceExceptionTags.has(referenceGapKey(g));
- const excluded=allGaps.filter(bothTagged),gaps=allGaps.filter(g=>!bothTagged(g));
+ const isTagged=g=>referenceExceptions.has(referenceGapKey(g))||referenceExceptionTags.has(referenceGapKey(g));
+ const excluded=allGaps.filter(isTagged),gaps=allGaps.filter(g=>!isTagged(g));
  const verena=allGaps.filter(g=>referenceExceptions.has(referenceGapKey(g)));
  const exceptions=allGaps.filter(g=>referenceExceptionTags.has(referenceGapKey(g)));
  const total=gaps.reduce((n,g)=>n+g.count,0n),excludedTotal=excluded.reduce((n,g)=>n+g.count,0n);
@@ -252,7 +252,7 @@ function renderMissingReferences(rows){
  summary.textContent=total.toString()+" missing reference number(s) counted // "+excludedTotal.toString()+" excluded by BOTH tags // "+verenaTotal.toString()+" tagged VERENA // "+exceptionTotal.toString()+" tagged EXCEPTION.";root.append(summary);
  const list=document.createElement("div");list.className="sequence-list";list.style.marginTop="8px";
  allGaps.forEach(g=>{
-  const key=referenceGapKey(g),isVerena=referenceExceptions.has(key),isException=referenceExceptionTags.has(key),isExcluded=isVerena&&isException;
+  const key=referenceGapKey(g),isVerena=referenceExceptions.has(key),isException=referenceExceptionTags.has(key),isExcluded=isVerena||isException;
   const line=document.createElement("div");line.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid #3a3f43";
   const info=document.createElement("div"),range=document.createElement("strong");
   range.textContent=g.start===g.end?formatTicketNumber(g.prefix,g.start,g.width):formatTicketNumber(g.prefix,g.start,g.width)+" – "+formatTicketNumber(g.prefix,g.end,g.width);
@@ -268,7 +268,7 @@ function renderMissingReferences(rows){
   actions.append(vb,eb);line.append(info,actions);list.append(line);
  });
  root.append(list);
- const note=document.createElement("p");note.className="hint";note.textContent="A reference gap is excluded from the missing-reference total only when BOTH VERENA ASSET and EXCEPTION tags are active. Single-tagged gaps remain counted. You can remove either tag at any time.";root.append(note);
+ const note=document.createElement("p");note.className="hint";note.textContent="A reference gap is excluded from the missing-reference total when EITHER VERENA ASSET OR EXCEPTION is active. Both tags are not required. You can remove either tag at any time.";root.append(note);
 }
 function renderMissingTickets(rows){
  const gaps=findMissingTicketNumbers(rows);
@@ -437,8 +437,9 @@ function exportDashboardExcel(){
  const verenaTagged=allReferenceGaps.filter(g=>taggedKeys.has(referenceGapKey(g)));
  const exceptionTagged=allReferenceGaps.filter(g=>exceptionKeys.has(referenceGapKey(g)));
  const bothTagged=allReferenceGaps.filter(g=>taggedKeys.has(referenceGapKey(g))&&exceptionKeys.has(referenceGapKey(g)));
- const excludedBothKeys=new Set(bothTagged.map(referenceGapKey));
- const referenceGaps=allReferenceGaps.filter(g=>!excludedBothKeys.has(referenceGapKey(g)));
+ const excludedTagged=allReferenceGaps.filter(g=>taggedKeys.has(referenceGapKey(g))||exceptionKeys.has(referenceGapKey(g)));
+ const excludedKeys=new Set(excludedTagged.map(referenceGapKey));
+ const referenceGaps=allReferenceGaps.filter(g=>!excludedKeys.has(referenceGapKey(g)));
  const sumGapCounts=list=>list.reduce((sum,g)=>sum+g.count,0n).toString();
  const rangeLabel=g=>g.start===g.end?formatTicketNumber(g.prefix,g.start,g.width):formatTicketNumber(g.prefix,g.start,g.width)+" - "+formatTicketNumber(g.prefix,g.end,g.width);
  const summary=[
@@ -447,9 +448,9 @@ function exportDashboardExcel(){
   ["TOTAL TICKETS",records.length,"VALID FORMAT",good.length],
   ["NEEDS REVIEW",records.length-good.length,"UNIQUE ASSETS",new Set(good.map(r=>r.data[1].toLowerCase())).size],
   ["UNIQUE AGENTS",new Set(good.map(r=>r.data[6].trim().toLowerCase()).filter(Boolean)).size,"MISSING TICKET NUMBERS",sumGapCounts(ticketGaps)],
-  ["MISSING REFERENCE NUMBERS (AFTER BOTH-TAG EXCLUSION)",sumGapCounts(referenceGaps),"EXCLUDED: VERENA + EXCEPTION",sumGapCounts(bothTagged)],
+  ["MISSING REFERENCE NUMBERS (AFTER EITHER-TAG EXCLUSION)",sumGapCounts(referenceGaps),"EXCLUDED: VERENA OR EXCEPTION",sumGapCounts(excludedTagged)],
   ["EXPORT DATE",new Date().toLocaleString(),"DATA SOURCE","RAW INPUT / CLEAN DATA TICKETS"],
-  ["TAG RULE","Only missing reference ranges carrying BOTH VERENA and EXCEPTION tags are excluded from the Missing References sheet and its total. Single-tagged ranges remain listed.","",""]
+  ["TAG RULE","Any missing reference range carrying a VERENA OR EXCEPTION tag is excluded from the Missing References sheet and its total. Both tags are not required.","",""]
  ];
  const ticketRows=[["MISSING TICKET RANGE","MISSING COUNT"],...ticketGaps.map(g=>[rangeLabel(g),g.count.toString()])];
  const referenceRows=[["MISSING REFERENCE RANGE","MISSING COUNT","VERENA ASSET TAG","EXCEPTION TAG"],...referenceGaps.map(g=>[rangeLabel(g),g.count.toString(),taggedKeys.has(referenceGapKey(g))?"VERENA ASSET":"",exceptionKeys.has(referenceGapKey(g))?"EXCEPTION":""])];
@@ -458,8 +459,8 @@ function exportDashboardExcel(){
   ["VERENA ASSET",verenaTagged.length,sumGapCounts(verenaTagged)],
   ["EXCEPTION",exceptionTagged.length,sumGapCounts(exceptionTagged)],
   ["BOTH VERENA + EXCEPTION",bothTagged.length,sumGapCounts(bothTagged)],
-  ["EXCLUDED FROM MISSING REFERENCES",bothTagged.length,sumGapCounts(bothTagged)],
-  ["NOTE","Counts are based on tagged missing-reference ranges. Only ranges with both tags are excluded."]
+  ["EXCLUDED FROM MISSING REFERENCES (VERENA OR EXCEPTION)",excludedTagged.length,sumGapCounts(excludedTagged)],
+  ["NOTE","A range is excluded once if it has either tag or both tags. The VERENA and EXCEPTION rows may overlap; the excluded total does not double-count ranges."]
  ];
  const workloadMap=new Map();
  good.forEach(r=>{const name=(r.data[6]||"").trim();if(!name)return;if(!workloadMap.has(name))workloadMap.set(name,{total:0,high:0,low:0});const item=workloadMap.get(name);item.total++;const p=(r.data[10]||"").trim().toLowerCase();if(p==="high")item.high++;if(p==="low")item.low++});
