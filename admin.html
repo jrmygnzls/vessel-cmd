@@ -16,7 +16,7 @@
     if(!document.body) await new Promise(resolve=>document.addEventListener("DOMContentLoaded",resolve,{once:true}));
     return new Promise(resolve=>{
       const overlay=document.createElement("div");
-      overlay.style.cssText="position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:18px;font-family:Consolas,'Courier New',monospace";
+      overlay.style.cssText="position:fixed;inset:0;z-index:2147483647;background:#101214;display:grid;place-items:center;padding:18px;font-family:Consolas,'Courier New',monospace";
       const panel=document.createElement("form");
       panel.style.cssText="width:min(360px,100%);background:#171a1d;border:1px solid #626a70;border-radius:5px;padding:18px;color:#e5e7e9;box-shadow:0 15px 50px #000";
       const heading=document.createElement("div");
