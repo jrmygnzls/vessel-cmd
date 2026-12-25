@@ -22,10 +22,13 @@
 "use strict";
 const STORE_KEY="vesselCmdItopCheckerRawV1";
 const REF_EXCEPTION_KEY="vesselCmdItopReferenceExceptionsV1";
-let referenceExceptions=new Set();
+const REF_EXCEPTION_TAG_KEY="vesselCmdItopReferenceExceptionTagsV1";
+let referenceExceptions=new Set(),referenceExceptionTags=new Set();
 try{referenceExceptions=new Set(JSON.parse(localStorage.getItem(REF_EXCEPTION_KEY)||"[]"))}catch{referenceExceptions=new Set()}
+try{referenceExceptionTags=new Set(JSON.parse(localStorage.getItem(REF_EXCEPTION_TAG_KEY)||"[]"))}catch{referenceExceptionTags=new Set()}
 function referenceGapKey(g){return [g.prefix,g.start.toString(),g.end.toString()].join("|")}
 function saveReferenceExceptions(){try{localStorage.setItem(REF_EXCEPTION_KEY,JSON.stringify([...referenceExceptions]))}catch{}}
+function saveReferenceExceptionTags(){try{localStorage.setItem(REF_EXCEPTION_TAG_KEY,JSON.stringify([...referenceExceptionTags]))}catch{}}
 const $=id=>document.getElementById(id);
 const headers=["iTop Ticket","Asset","MMSI","Reported Date/Time","Reference No.","Role","Agent","Processed Date/Time","Status","Assignee","Priority","Count","Time","Format Check"];
 let records=[];
@@ -124,30 +127,36 @@ function findMissingReferenceNumbers(rows){
 }
 function renderMissingReferences(rows){
  const gaps=findMissingReferenceNumbers(rows);
- const tagged=gaps.filter(g=>referenceExceptions.has(referenceGapKey(g)));
+ const verenaTagged=gaps.filter(g=>referenceExceptions.has(referenceGapKey(g)));
+ const exceptionTagged=gaps.filter(g=>referenceExceptionTags.has(referenceGapKey(g)));
  const total=gaps.reduce((sum,g)=>sum+g.count,0n);
- const taggedTotal=tagged.reduce((sum,g)=>sum+g.count,0n);
+ const verenaTotal=verenaTagged.reduce((sum,g)=>sum+g.count,0n);
+ const exceptionTotal=exceptionTagged.reduce((sum,g)=>sum+g.count,0n);
  $("missingReferenceCount").textContent=total.toString();
  $("missingReferenceStatus").textContent=gaps.length?gaps.length+" GAP RANGE(S)":"NO GAPS FOUND";
  const root=$("missingReferenceList");root.replaceChildren();
  if(!rows.length){root.textContent="Paste ticket rows into RAW to check for missing reference numbers.";return}
  if(!gaps.length){root.textContent="NO MISSING REFERENCE NUMBERS DETECTED IN THE PROVIDED SEQUENCE.";return}
- const summary=document.createElement("div");summary.className="notice bad";summary.textContent=total.toString()+" missing reference number(s) detected // "+taggedTotal.toString()+" tagged as VERENA asset(s). Tags are labels only and do not affect validation or future data scrubbing.";root.append(summary);
+ const summary=document.createElement("div");summary.className="notice bad";summary.textContent=total.toString()+" missing reference number(s) detected // "+verenaTotal.toString()+" tagged VERENA // "+exceptionTotal.toString()+" tagged EXCEPTION. Tags are labels only and do not affect validation or missing-number totals.";root.append(summary);
  const list=document.createElement("div");list.style.marginTop="8px";
  gaps.forEach(g=>{
-  const key=referenceGapKey(g),isTagged=referenceExceptions.has(key);
+  const key=referenceGapKey(g),isVerena=referenceExceptions.has(key),isException=referenceExceptionTags.has(key);
   const line=document.createElement("div");line.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid #3a3f43";
   const info=document.createElement("div");
   const range=document.createElement("strong");range.textContent=g.start===g.end?formatTicketNumber(g.prefix,g.start,g.width):formatTicketNumber(g.prefix,g.start,g.width)+" – "+formatTicketNumber(g.prefix,g.end,g.width);
   const count=document.createElement("span");count.className="muted";count.textContent=" ("+g.count.toString()+" missing)";
   info.append(range,count);
-  if(isTagged){const tag=document.createElement("span");tag.className="exception-tag";tag.textContent="VERENA ASSET";info.append(tag)}
-  const btn=document.createElement("button");btn.className="exception-btn"+(isTagged?" active":"");btn.textContent=isTagged?"REMOVE VERENA TAG":"TAG AS VERENA ASSET";btn.title=isTagged?"Remove the VERENA label":"Add a VERENA asset label; the missing number remains counted and validated";
-  btn.addEventListener("click",()=>{if(isTagged){referenceExceptions.delete(key)}else{referenceExceptions.add(key)}saveReferenceExceptions();renderMissingReferences(records)});
-  line.append(info,btn);list.append(line);
+  if(isVerena){const tag=document.createElement("span");tag.className="exception-tag";tag.textContent="VERENA ASSET";info.append(tag)}
+  if(isException){const tag=document.createElement("span");tag.className="exception-tag";tag.textContent="EXCEPTION";info.append(tag)}
+  const actions=document.createElement("div");actions.className="actions";
+  const verenaBtn=document.createElement("button");verenaBtn.className="exception-btn"+(isVerena?" active":"");verenaBtn.textContent=isVerena?"REMOVE VERENA TAG":"TAG AS VERENA ASSET";verenaBtn.title=isVerena?"Remove the VERENA label":"Add a VERENA asset label";
+  verenaBtn.addEventListener("click",()=>{if(isVerena){referenceExceptions.delete(key)}else{referenceExceptions.add(key)}saveReferenceExceptions();renderMissingReferences(records)});
+  const exceptionBtn=document.createElement("button");exceptionBtn.className="exception-btn"+(isException?" active":"");exceptionBtn.textContent=isException?"REMOVE EXCEPTION TAG":"TAG AS EXCEPTION";exceptionBtn.title=isException?"Remove the exception label":"Mark this missing reference range as an exception";
+  exceptionBtn.addEventListener("click",()=>{if(isException){referenceExceptionTags.delete(key)}else{referenceExceptionTags.add(key)}saveReferenceExceptionTags();renderMissingReferences(records)});
+  actions.append(verenaBtn,exceptionBtn);line.append(info,actions);list.append(line);
  });
  root.append(list);
- if(tagged.length){const note=document.createElement("p");note.className="hint";note.textContent="VERENA is a reference label only. Tagged missing numbers remain included in the missing-reference count and all future data-scrubbing checks.";root.append(note)}
+ if(verenaTagged.length||exceptionTagged.length){const note=document.createElement("p");note.className="hint";note.textContent="VERENA and EXCEPTION are labels only. Tagged missing numbers remain included in the missing-reference count and all validation checks.";root.append(note)}
 }
 function renderMissingTickets(rows){
  const gaps=findMissingTicketNumbers(rows);
@@ -317,7 +326,7 @@ function exportDashboardExcel(){
   ["IMPORTANT NOTE","VERENA tags are labels only. Tagged missing references remain included in missing-number totals and validation.","",""]
  ];
  const ticketRows=[["MISSING TICKET RANGE","MISSING COUNT"],...ticketGaps.map(g=>[g.start===g.end?formatTicketNumber(g.prefix,g.start,g.width):formatTicketNumber(g.prefix,g.start,g.width)+" - "+formatTicketNumber(g.prefix,g.end,g.width),g.count.toString()])];
- const referenceRows=[["MISSING REFERENCE RANGE","MISSING COUNT","VERENA ASSET TAG"],...referenceGaps.map(g=>[g.start===g.end?formatTicketNumber(g.prefix,g.start,g.width):formatTicketNumber(g.prefix,g.start,g.width)+" - "+formatTicketNumber(g.prefix,g.end,g.width),g.count.toString(),taggedKeys.has(referenceGapKey(g))?"VERENA ASSET":""])];
+ const referenceRows=[["MISSING REFERENCE RANGE","MISSING COUNT","VERENA ASSET TAG","EXCEPTION TAG"],...referenceGaps.map(g=>[g.start===g.end?formatTicketNumber(g.prefix,g.start,g.width):formatTicketNumber(g.prefix,g.start,g.width)+" - "+formatTicketNumber(g.prefix,g.end,g.width),g.count.toString(),taggedKeys.has(referenceGapKey(g))?"VERENA ASSET":"",referenceExceptionTags.has(referenceGapKey(g))?"EXCEPTION":""])];
  const workloadMap=new Map();
  good.forEach(r=>{const name=(r.data[6]||"").trim();if(!name)return;if(!workloadMap.has(name))workloadMap.set(name,{total:0,high:0,low:0});const item=workloadMap.get(name);item.total++;const p=(r.data[10]||"").trim().toLowerCase();if(p==="high")item.high++;if(p==="low")item.low++});
  const workload=[["AGENT","TOTAL TICKETS","HIGH PRIORITY","LOW PRIORITY"],...[...workloadMap.entries()].sort((a,b)=>b[1].total-a[1].total).map(([name,d])=>[name,d.total,d.high,d.low])];
@@ -326,7 +335,7 @@ function exportDashboardExcel(){
  const workbook='<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'+excelStyles+
  excelSheet("Dashboard Summary",summary,[210,145,210,180],"board")+
  excelSheet("Missing Tickets",ticketRows,[280,130])+
- excelSheet("Missing References",referenceRows,[280,130,160])+
+ excelSheet("Missing References",referenceRows,[280,130,160,150])+
  excelSheet("Agent Workload",workload,[230,130,140,140])+
  excelSheet("By Asset",chartSheet("ASSET",1),[300,130])+
  excelSheet("By Agent",chartSheet("AGENT",6),[300,130])+
