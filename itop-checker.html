@@ -303,10 +303,16 @@ const excelStyles='<Styles>'+
 function excelCell(value,style){const numeric=typeof value==="number"&&Number.isFinite(value);return '<Cell'+(style?' ss:StyleID="'+style+'"':'')+'><Data ss:Type="'+(numeric?"Number":"String")+'">'+xmlEscape(value)+"</Data></Cell>"}
 function excelSheet(name,rows,widths=[],kind="table"){
  const rowXml=rows.map((row,index)=>{
-  const style=kind==="board"?(index===0?"Title":index===1?"Subtitle":(index>=2&&index<=5?"Label":"Body")):(index===0?"Header":"Body");
+  const style=kind==="board"?(index===0?"Title":index===1?"Subtitle":(index>=2&&index<=5?"Label":"Body")):kind==="charts"?(index===0?"Title":(row[0]&&String(row[0]).startsWith("## " )?"Subtitle":index%2===0?"Body":"Body")):(index===0?"Header":"Body");
   const cells=row.map((value,col)=>excelCell(value,kind==="board"&&index>=2&&index<=5&&col%2===1?"Metric":style));
-  const height=kind==="board"&&index===0?34:kind==="board"&&index===1?26:kind==="board"&&index>=2&&index<=5?30:kind==="table"&&index===0?32:24;
-  return '<Row ss:AutoFitHeight="1" ss:Height="'+height+'">'+cells.join("")+'</Row>';
+  const estimatedLines=row.reduce((max,value,col)=>{
+   const width=Math.max(45,widths[col]||140);
+   const charsPerLine=Math.max(8,Math.floor(width/6.2));
+   return Math.max(max,Math.ceil(String(value??"").length/charsPerLine));
+  },1);
+  const base=kind==="board"&&index===0?38:kind==="board"&&index===1?30:kind==="board"&&index>=2&&index<=5?34:kind==="charts"&&index===0?36:kind==="table"&&index===0?36:22;
+  const height=Math.min(180,Math.max(base,estimatedLines*15+8));
+  return '<Row ss:AutoFitHeight="0" ss:Height="'+height+'">'+cells.join("")+'</Row>';
  }).join("");
  const columns=widths.map(width=>'<Column ss:Width="'+width+'"/>').join("");
  return '<Worksheet ss:Name="'+xmlEscape(name)+'"><Table>'+columns+rowXml+'</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><FreezePanes/><FrozenNoSplit/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane><ActivePane>2</ActivePane></WorksheetOptions></Worksheet>';
@@ -323,7 +329,7 @@ function exportDashboardExcel(){
   ["UNIQUE AGENTS",new Set(good.map(r=>r.data[6].trim().toLowerCase()).filter(Boolean)).size,"MISSING TICKET NUMBERS",ticketGaps.reduce((s,g)=>s+g.count,0n).toString()],
   ["MISSING REFERENCE NUMBERS",referenceGaps.reduce((s,g)=>s+g.count,0n).toString(),"VERENA-TAGGED REFERENCES",referenceGaps.filter(g=>taggedKeys.has(referenceGapKey(g))).reduce((s,g)=>s+g.count,0n).toString()],
   ["EXPORT DATE",new Date().toLocaleString(),"DATA SOURCE","RAW INPUT / CLEAN DATA TICKETS"],
-  ["IMPORTANT NOTE","VERENA tags are labels only. Tagged missing references remain included in missing-number totals and validation.","",""]
+  ["IMPORTANT NOTE","VERENA and EXCEPTION tags are labels only. Tagged missing references remain included in missing-number totals and validation.","",""]
  ];
  const ticketRows=[["MISSING TICKET RANGE","MISSING COUNT"],...ticketGaps.map(g=>[g.start===g.end?formatTicketNumber(g.prefix,g.start,g.width):formatTicketNumber(g.prefix,g.start,g.width)+" - "+formatTicketNumber(g.prefix,g.end,g.width),g.count.toString()])];
  const referenceRows=[["MISSING REFERENCE RANGE","MISSING COUNT","VERENA ASSET TAG","EXCEPTION TAG"],...referenceGaps.map(g=>[g.start===g.end?formatTicketNumber(g.prefix,g.start,g.width):formatTicketNumber(g.prefix,g.start,g.width)+" - "+formatTicketNumber(g.prefix,g.end,g.width),g.count.toString(),taggedKeys.has(referenceGapKey(g))?"VERENA ASSET":"",referenceExceptionTags.has(referenceGapKey(g))?"EXCEPTION":""])];
@@ -331,17 +337,32 @@ function exportDashboardExcel(){
  good.forEach(r=>{const name=(r.data[6]||"").trim();if(!name)return;if(!workloadMap.has(name))workloadMap.set(name,{total:0,high:0,low:0});const item=workloadMap.get(name);item.total++;const p=(r.data[10]||"").trim().toLowerCase();if(p==="high")item.high++;if(p==="low")item.low++});
  const workload=[["AGENT","TOTAL TICKETS","HIGH PRIORITY","LOW PRIORITY"],...[...workloadMap.entries()].sort((a,b)=>b[1].total-a[1].total).map(([name,d])=>[name,d.total,d.high,d.low])];
  const chartSheet=(title,index)=>[[title.toUpperCase(),"TICKET COUNT"],...counts(good,index).map(([name,count])=>[name,count])];
+ const makeBarRows=(title,index)=>{
+  const data=counts(good,index),max=Math.max(1,...data.map(x=>x[1]));
+  return [["## "+title.toUpperCase()+" // BAR CHART","TICKET COUNT","VISUAL BAR"],...data.map(([name,value])=>[name,value,"■".repeat(Math.max(1,Math.round(value/max*30)))])];
+ };
+ const charts=[
+  ["ITOP CHECKER // VISUAL CHARTS","",""],
+  ...makeBarRows("Tickets by Asset",1),
+  ["","",""],
+  ...makeBarRows("Tickets by Agent",6),
+  ["","",""],
+  ...makeBarRows("Tickets by Priority",10),
+  ["","",""],
+  ...makeBarRows("Tickets by Status",8)
+ ];
  const clean=[ [...headers], ...records.map(r=>[...r.data,r.errors.length?(r.errors.some(e=>e.startsWith("Duplicate Reference No.:"))?"CHECK TICKET: ":"CHECK FORMAT: ")+r.errors.join("; "):"OK"]) ];
  const workbook='<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'+excelStyles+
- excelSheet("Dashboard Summary",summary,[210,145,210,180],"board")+
- excelSheet("Missing Tickets",ticketRows,[280,130])+
- excelSheet("Missing References",referenceRows,[280,130,160,150])+
- excelSheet("Agent Workload",workload,[230,130,140,140])+
- excelSheet("By Asset",chartSheet("ASSET",1),[300,130])+
- excelSheet("By Agent",chartSheet("AGENT",6),[300,130])+
- excelSheet("By Priority",chartSheet("PRIORITY",10),[220,130])+
- excelSheet("By Status",chartSheet("STATUS",8),[260,130])+
- excelSheet("Clean Data",clean,[150,210,110,170,180,110,160,170,110,160,110,80,90,150,420])+
+ excelSheet("Dashboard Summary",summary,[230,270,230,260],"board")+
+ excelSheet("Charts",charts,[300,110,360],"charts")+
+ excelSheet("Missing Tickets",ticketRows,[340,160])+
+ excelSheet("Missing References",referenceRows,[340,160,190,170])+
+ excelSheet("Agent Workload",workload,[300,150,170,170])+
+ excelSheet("By Asset",chartSheet("ASSET",1),[360,160])+
+ excelSheet("By Agent",chartSheet("AGENT",6),[360,160])+
+ excelSheet("By Priority",chartSheet("PRIORITY",10),[300,160])+
+ excelSheet("By Status",chartSheet("STATUS",8),[320,160])+
+ excelSheet("Clean Data",clean,[190,280,150,230,240,170,210,230,170,220,150,100,110,190,520])+
  "</Workbook>";
  const blob=new Blob(["\uFEFF"+workbook],{type:"application/vnd.ms-excel;charset=utf-8"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="itop-checker-dashboard.xls";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
