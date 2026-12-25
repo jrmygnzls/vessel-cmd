@@ -406,14 +406,14 @@ function renderAgentWorkload(rows){
  if(!entries.length){root.textContent="No agent data.";root.className="body muted";$("agentWorkloadAverage").textContent="PRIORITY COUNTS";return}
  $("agentWorkloadAverage").textContent="HIGH / LOW PRIORITY COUNTS";
  const head=document.createElement("div");head.className="workload-row workload-head";
- ["AGENT","TOTAL","HIGH","LOW"].forEach(label=>{const cell=document.createElement("div");cell.textContent=label;head.append(cell)});root.append(head);
+ ["AGENT","LOW","HIGH","TOTAL"].forEach(label=>{const cell=document.createElement("div");cell.textContent=label;head.append(cell)});root.append(head);
  entries.forEach(([name,data])=>{
   const row=document.createElement("div");row.className="workload-row";
   const agent=document.createElement("div");agent.className="workload-name";agent.textContent=name;agent.title=name;
   const total=document.createElement("div");total.className="workload-count";total.textContent=data.total;
   const high=document.createElement("div");high.className="workload-count";high.textContent=data.high;high.style.color="#f0caca";
   const low=document.createElement("div");low.className="workload-count";low.textContent=data.low;low.style.color="#c4cbd0";
-  row.append(agent,total,high,low);root.append(row);
+  row.append(agent,low,high,total);root.append(row);
  });
 }
 function renderChart(id,data){
@@ -488,7 +488,7 @@ function exportDashboardExcel(){
  ];
  const workloadMap=new Map();
  good.forEach(r=>{const name=(r.data[6]||"").trim();if(!name)return;if(!workloadMap.has(name))workloadMap.set(name,{total:0,high:0,low:0});const item=workloadMap.get(name);item.total++;const p=(r.data[10]||"").trim().toLowerCase();if(p==="high")item.high++;if(p==="low")item.low++});
- const workload=[["AGENT","TOTAL TICKETS","HIGH PRIORITY","LOW PRIORITY"],...[...workloadMap.entries()].sort((a,b)=>b[1].total-a[1].total).map(([name,d])=>[name,d.total,d.high,d.low])];
+ const workload=[["AGENT","LOW PRIORITY","HIGH PRIORITY","TOTAL TICKETS"],...[...workloadMap.entries()].sort((a,b)=>b[1].total-a[1].total).map(([name,d])=>[name,d.low,d.high,d.total])];
  const chartSheet=(title,index)=>[[title.toUpperCase(),"TICKET COUNT"],...counts(good,index,index===1?normalizeAssetName:null).map(([name,count])=>[name,count])];
  const makeBarRows=(title,index)=>{
   const data=counts(good,index,index===1?normalizeAssetName:null),max=Math.max(1,...data.map(x=>x[1]));
