@@ -90,6 +90,22 @@ th{font-size:9px}
  #dashboard>.panel:nth-of-type(5){grid-column:1}
 }
 
+
+/* Equal-height missing-sequence panels; scroll the gap lists internally */
+#dashboard>.panel:nth-of-type(3),
+#dashboard>.panel:nth-of-type(4){height:330px;min-height:330px;display:flex;flex-direction:column;min-width:0}
+#dashboard>.panel:nth-of-type(3)>.body,
+#dashboard>.panel:nth-of-type(4)>.body{display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden}
+#missingTicketList,#missingReferenceList{display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden}
+#missingTicketList .sequence-list,
+#missingReferenceList .sequence-list{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;max-height:210px;padding-right:5px;scrollbar-width:thin}
+#missingTicketList .sequence-list>div,
+#missingReferenceList .sequence-list>div{padding-top:4px!important;padding-bottom:4px!important}
+@media(max-width:650px){
+ #dashboard>.panel:nth-of-type(3),
+ #dashboard>.panel:nth-of-type(4){height:300px;min-height:300px}
+}
+
 </style>
 </head>
 <body><div class="wrap">
@@ -219,7 +235,7 @@ function renderMissingReferences(rows){
  if(!rows.length){root.textContent="Paste ticket rows into RAW to check for missing reference numbers.";return}
  if(!gaps.length){root.textContent="NO MISSING REFERENCE NUMBERS DETECTED IN THE PROVIDED SEQUENCE.";return}
  const summary=document.createElement("div");summary.className="notice bad";summary.textContent=total.toString()+" missing reference number(s) detected // "+verenaTotal.toString()+" tagged VERENA // "+exceptionTotal.toString()+" tagged EXCEPTION. Tags are labels only and do not affect validation or missing-number totals.";root.append(summary);
- const list=document.createElement("div");list.style.marginTop="8px";
+ const list=document.createElement("div");list.className="sequence-list";list.style.marginTop="8px";
  gaps.forEach(g=>{
   const key=referenceGapKey(g),isVerena=referenceExceptions.has(key),isException=referenceExceptionTags.has(key);
   const line=document.createElement("div");line.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid #3a3f43";
