@@ -253,37 +253,60 @@ function downloadCsv(rows,name){const csv=[headers.map(csvCell).join(","),...row
 function exportRaw(){const rows=splitInput($("rawInput").value);if(!rows.length){alert("No RAW rows to export.");return}downloadCsv(rows,"itop-checker-raw.csv")}
 function exportClean(){if(!records.length){alert("No ticket records to export.");return}downloadCsv(records.map(r=>[...r.data,r.errors.length?"CHECK FORMAT: "+r.errors.join("; "):"OK"]),"itop-checker-clean-data.csv")}
 function xmlEscape(value){return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;")}
-function excelSheet(name,rows){
- const rowXml=rows.map(row=>"<Row>"+row.map(value=>{const numeric=typeof value==="number"&&Number.isFinite(value);return '<Cell><Data ss:Type="'+(numeric?"Number":"String")+'">'+xmlEscape(value)+"</Data></Cell>"}).join("")+"</Row>").join("");
- return '<Worksheet ss:Name="'+xmlEscape(name)+'"><Table>'+rowXml+"</Table></Worksheet>";
+const excelStyles='<Styles>'+
+'<Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Center"/><Font ss:FontName="Aptos" ss:Size="10" ss:Color="#202428"/></Style>'+
+'<Style ss:ID="Title"><Alignment ss:Vertical="Center" ss:WrapText="1"/><Font ss:FontName="Aptos Display" ss:Size="16" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#202428" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#62696E"/></Borders></Style>'+
+'<Style ss:ID="Subtitle"><Alignment ss:Vertical="Center" ss:WrapText="1"/><Font ss:FontName="Aptos" ss:Size="10" ss:Color="#D9DCDF" ss:Italic="1"/><Interior ss:Color="#363C41" ss:Pattern="Solid"/></Style>'+
+'<Style ss:ID="Header"><Alignment ss:Vertical="Center" ss:WrapText="1"/><Font ss:FontName="Aptos" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#454D53" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#AEB5BA"/></Borders></Style>'+
+'<Style ss:ID="Label"><Alignment ss:Vertical="Center" ss:WrapText="1"/><Font ss:FontName="Aptos" ss:Size="10" ss:Bold="1" ss:Color="#30363A"/><Interior ss:Color="#E8ECEF" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#C8CDD1"/></Borders></Style>'+
+'<Style ss:ID="Metric"><Alignment ss:Vertical="Center" ss:Horizontal="Center" ss:WrapText="1"/><Font ss:FontName="Aptos Display" ss:Size="16" ss:Bold="1" ss:Color="#202428"/><Interior ss:Color="#F2F4F5" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#AEB5BA"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#AEB5BA"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#AEB5BA"/></Borders></Style>'+
+'<Style ss:ID="Body"><Alignment ss:Vertical="Center" ss:WrapText="1"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E0E3E5"/></Borders></Style>'+
+'<Style ss:ID="Note"><Alignment ss:Vertical="Top" ss:WrapText="1"/><Font ss:FontName="Aptos" ss:Size="9" ss:Color="#555D63" ss:Italic="1"/><Interior ss:Color="#F5F6F7" ss:Pattern="Solid"/></Style>'+
+'</Styles>';
+function excelCell(value,style){const numeric=typeof value==="number"&&Number.isFinite(value);return '<Cell'+(style?' ss:StyleID="'+style+'"':'')+'><Data ss:Type="'+(numeric?"Number":"String")+'">'+xmlEscape(value)+"</Data></Cell>"}
+function excelSheet(name,rows,widths=[],kind="table"){
+ const rowXml=rows.map((row,index)=>{
+  const style=kind==="board"?(index===0?"Title":index===1?"Subtitle":(index>=2&&index<=5?"Label":"Body")):(index===0?"Header":"Body");
+  const cells=row.map((value,col)=>excelCell(value,kind==="board"&&index>=2&&index<=5&&col%2===1?"Metric":style));
+  const height=kind==="board"&&index===0?34:kind==="board"&&index===1?26:kind==="board"&&index>=2&&index<=5?30:kind==="table"&&index===0?32:24;
+  return '<Row ss:AutoFitHeight="1" ss:Height="'+height+'">'+cells.join("")+'</Row>';
+ }).join("");
+ const columns=widths.map(width=>'<Column ss:Width="'+width+'"/>').join("");
+ return '<Worksheet ss:Name="'+xmlEscape(name)+'"><Table>'+columns+rowXml+'</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><FreezePanes/><FrozenNoSplit/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane><ActivePane>2</ActivePane></WorksheetOptions></Worksheet>';
 }
 function exportDashboardExcel(){
  const good=records.filter(r=>!r.errors.length);
  const ticketGaps=findMissingTicketNumbers(records),referenceGaps=findMissingReferenceNumbers(records);
  const taggedKeys=new Set(referenceExceptions);
  const summary=[
-  ["ITOP CHECKER DASHBOARD EXPORT","VALUE"],
-  ["Exported at",new Date().toLocaleString()],
-  ["Total Tickets",records.length],
-  ["Valid Format",good.length],
-  ["Needs Review",records.length-good.length],
-  ["Unique Assets",new Set(good.map(r=>r.data[1].toLowerCase())).size],
-  ["Unique Agents",new Set(good.map(r=>r.data[6].trim().toLowerCase()).filter(Boolean)).size],
-  ["Missing Ticket Numbers",ticketGaps.reduce((s,g)=>s+g.count,0n).toString()],
-  ["Missing Reference Numbers",referenceGaps.reduce((s,g)=>s+g.count,0n).toString()],
-  ["VERENA-tagged Missing Reference Numbers",referenceGaps.filter(g=>taggedKeys.has(referenceGapKey(g))).reduce((s,g)=>s+g.count,0n).toString()],
-  ["Note","VERENA tags are labels only. Tagged missing references remain included in all missing-number totals and validation."]
+  ["ITOP CHECKER // DASHBOARD OVERVIEW","","",""],
+  ["WORKBOOK SUMMARY // Current browser data","","",""],
+  ["TOTAL TICKETS",records.length,"VALID FORMAT",good.length],
+  ["NEEDS REVIEW",records.length-good.length,"UNIQUE ASSETS",new Set(good.map(r=>r.data[1].toLowerCase())).size],
+  ["UNIQUE AGENTS",new Set(good.map(r=>r.data[6].trim().toLowerCase()).filter(Boolean)).size,"MISSING TICKET NUMBERS",ticketGaps.reduce((s,g)=>s+g.count,0n).toString()],
+  ["MISSING REFERENCE NUMBERS",referenceGaps.reduce((s,g)=>s+g.count,0n).toString(),"VERENA-TAGGED REFERENCES",referenceGaps.filter(g=>taggedKeys.has(referenceGapKey(g))).reduce((s,g)=>s+g.count,0n).toString()],
+  ["EXPORT DATE",new Date().toLocaleString(),"DATA SOURCE","RAW INPUT / CLEAN DATA TICKETS"],
+  ["IMPORTANT NOTE","VERENA tags are labels only. Tagged missing references remain included in missing-number totals and validation.","",""]
  ];
- const ticketRows=[["Missing Ticket Range","Missing Count"],...ticketGaps.map(g=>[g.start===g.end?formatTicketNumber(g.prefix,g.start,g.width):formatTicketNumber(g.prefix,g.start,g.width)+" - "+formatTicketNumber(g.prefix,g.end,g.width),g.count.toString()])];
- const referenceRows=[["Missing Reference Range","Missing Count","VERENA Asset Tag"],...referenceGaps.map(g=>[g.start===g.end?formatTicketNumber(g.prefix,g.start,g.width):formatTicketNumber(g.prefix,g.start,g.width)+" - "+formatTicketNumber(g.prefix,g.end,g.width),g.count.toString(),taggedKeys.has(referenceGapKey(g))?"VERENA ASSET":""])];
+ const ticketRows=[["MISSING TICKET RANGE","MISSING COUNT"],...ticketGaps.map(g=>[g.start===g.end?formatTicketNumber(g.prefix,g.start,g.width):formatTicketNumber(g.prefix,g.start,g.width)+" - "+formatTicketNumber(g.prefix,g.end,g.width),g.count.toString()])];
+ const referenceRows=[["MISSING REFERENCE RANGE","MISSING COUNT","VERENA ASSET TAG"],...referenceGaps.map(g=>[g.start===g.end?formatTicketNumber(g.prefix,g.start,g.width):formatTicketNumber(g.prefix,g.start,g.width)+" - "+formatTicketNumber(g.prefix,g.end,g.width),g.count.toString(),taggedKeys.has(referenceGapKey(g))?"VERENA ASSET":""])];
  const workloadMap=new Map();
  good.forEach(r=>{const name=(r.data[6]||"").trim();if(!name)return;if(!workloadMap.has(name))workloadMap.set(name,{total:0,high:0,low:0});const item=workloadMap.get(name);item.total++;const p=(r.data[10]||"").trim().toLowerCase();if(p==="high")item.high++;if(p==="low")item.low++});
- const workload=[["Agent","Total Tickets","High Priority","Low Priority"],...[...workloadMap.entries()].sort((a,b)=>b[1].total-a[1].total).map(([name,d])=>[name,d.total,d.high,d.low])];
- const chartSheet=(title,index)=>[[title,"Ticket Count"],...counts(good,index).map(([name,count])=>[name,count])];
+ const workload=[["AGENT","TOTAL TICKETS","HIGH PRIORITY","LOW PRIORITY"],...[...workloadMap.entries()].sort((a,b)=>b[1].total-a[1].total).map(([name,d])=>[name,d.total,d.high,d.low])];
+ const chartSheet=(title,index)=>[[title.toUpperCase(),"TICKET COUNT"],...counts(good,index).map(([name,count])=>[name,count])];
  const clean=[ [...headers], ...records.map(r=>[...r.data,r.errors.length?(r.errors.some(e=>e.startsWith("Duplicate Reference No.:"))?"CHECK TICKET: ":"CHECK FORMAT: ")+r.errors.join("; "):"OK"]) ];
- const workbook='<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'+
- excelSheet("Dashboard Summary",summary)+excelSheet("Missing Tickets",ticketRows)+excelSheet("Missing References",referenceRows)+excelSheet("Agent Workload",workload)+excelSheet("By Asset",chartSheet("Asset",1))+excelSheet("By Agent",chartSheet("Agent",6))+excelSheet("By Priority",chartSheet("Priority",10))+excelSheet("By Status",chartSheet("Status",8))+excelSheet("Clean Data",clean)+"</Workbook>";
- const blob=new Blob([workbook],{type:"application/vnd.ms-excel;charset=utf-8"});
+ const workbook='<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'+excelStyles+
+ excelSheet("Dashboard Summary",summary,[210,145,210,180],"board")+
+ excelSheet("Missing Tickets",ticketRows,[280,130])+
+ excelSheet("Missing References",referenceRows,[280,130,160])+
+ excelSheet("Agent Workload",workload,[230,130,140,140])+
+ excelSheet("By Asset",chartSheet("ASSET",1),[300,130])+
+ excelSheet("By Agent",chartSheet("AGENT",6),[300,130])+
+ excelSheet("By Priority",chartSheet("PRIORITY",10),[220,130])+
+ excelSheet("By Status",chartSheet("STATUS",8),[260,130])+
+ excelSheet("Clean Data",clean,[150,210,110,170,180,110,160,170,110,160,110,80,90,150,420])+
+ "</Workbook>";
+ const blob=new Blob(["\\uFEFF"+workbook],{type:"application/vnd.ms-excel;charset=utf-8"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="itop-checker-dashboard.xls";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b===btn));["raw","clean","dashboard"].forEach(id=>$(id).classList.toggle("hidden",id!==btn.dataset.tab))}));
