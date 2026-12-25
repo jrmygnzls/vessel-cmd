@@ -106,6 +106,19 @@ th{font-size:9px}
  #dashboard>.panel:nth-of-type(4){height:300px;min-height:300px}
 }
 
+
+/* Align Agent Workload numeric headings and values in consistent centered columns */
+#agentWorkload .workload-row{
+  grid-template-columns:minmax(120px,1fr) repeat(3,minmax(58px,72px));
+  align-items:center;
+}
+#agentWorkload .workload-head>div:not(:first-child),
+#agentWorkload .workload-count{
+  text-align:center;
+  justify-self:stretch;
+}
+#agentWorkload .workload-head>div:not(:first-child){font-weight:600}
+
 </style>
 </head>
 <body><div class="wrap">
