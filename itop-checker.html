@@ -460,7 +460,7 @@ function exportDashboardExcel(){
   ["ITOP CHECKER // DASHBOARD OVERVIEW","","",""],
   ["WORKBOOK SUMMARY // Current browser data","","",""],
   ["TOTAL TICKETS",records.length,"VALID FORMAT",good.length],
-  ["NEEDS REVIEW",records.length-good.length,"UNIQUE ASSETS",new Set(good.map(r=>r.data[1].toLowerCase())).size],
+  ["NEEDS REVIEW",records.length-good.length,"UNIQUE ASSETS",new Set(good.map(r=>normalizeAssetName(r.data[1]).toLowerCase())).size],
   ["UNIQUE AGENTS",new Set(good.map(r=>r.data[6].trim().toLowerCase()).filter(Boolean)).size,"MISSING TICKET NUMBERS",sumGapCounts(ticketGaps)],
   ["MISSING REFERENCE NUMBERS (AFTER EITHER-TAG EXCLUSION)",sumGapCounts(referenceGaps),"EXCLUDED: VERENA OR EXCEPTION",sumGapCounts(excludedTagged)],
   ["EXPORT DATE",new Date().toLocaleString(),"DATA SOURCE","RAW INPUT / CLEAN DATA TICKETS"],
