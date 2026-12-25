@@ -236,37 +236,39 @@ function findMissingReferenceNumbers(rows){
  return missing;
 }
 function renderMissingReferences(rows){
- const gaps=findMissingReferenceNumbers(rows);
- const verenaTagged=gaps.filter(g=>referenceExceptions.has(referenceGapKey(g)));
- const exceptionTagged=gaps.filter(g=>referenceExceptionTags.has(referenceGapKey(g)));
- const total=gaps.reduce((sum,g)=>sum+g.count,0n);
- const verenaTotal=verenaTagged.reduce((sum,g)=>sum+g.count,0n);
- const exceptionTotal=exceptionTagged.reduce((sum,g)=>sum+g.count,0n);
+ const allGaps=findMissingReferenceNumbers(rows);
+ const bothTagged=g=>referenceExceptions.has(referenceGapKey(g))&&referenceExceptionTags.has(referenceGapKey(g));
+ const excluded=allGaps.filter(bothTagged),gaps=allGaps.filter(g=>!bothTagged(g));
+ const verena=allGaps.filter(g=>referenceExceptions.has(referenceGapKey(g)));
+ const exceptions=allGaps.filter(g=>referenceExceptionTags.has(referenceGapKey(g)));
+ const total=gaps.reduce((n,g)=>n+g.count,0n),excludedTotal=excluded.reduce((n,g)=>n+g.count,0n);
+ const verenaTotal=verena.reduce((n,g)=>n+g.count,0n),exceptionTotal=exceptions.reduce((n,g)=>n+g.count,0n);
  $("missingReferenceCount").textContent=total.toString();
- $("missingReferenceStatus").textContent=gaps.length?gaps.length+" GAP RANGE(S)":"NO GAPS FOUND";
+ $("missingReferenceStatus").textContent=gaps.length?gaps.length+" ACTIVE GAP RANGE(S)":"NO UNTAGGED GAPS";
  const root=$("missingReferenceList");root.replaceChildren();
  if(!rows.length){root.textContent="Paste ticket rows into RAW to check for missing reference numbers.";return}
- if(!gaps.length){root.textContent="NO MISSING REFERENCE NUMBERS DETECTED IN THE PROVIDED SEQUENCE.";return}
- const summary=document.createElement("div");summary.className="notice bad";summary.textContent=total.toString()+" missing reference number(s) detected // "+verenaTotal.toString()+" tagged VERENA // "+exceptionTotal.toString()+" tagged EXCEPTION. Tags are labels only and do not affect validation or missing-number totals.";root.append(summary);
+ if(!allGaps.length){root.textContent="NO MISSING REFERENCE NUMBERS DETECTED IN THE PROVIDED SEQUENCE.";return}
+ const summary=document.createElement("div");summary.className="notice "+(total?"bad":"good");
+ summary.textContent=total.toString()+" missing reference number(s) counted // "+excludedTotal.toString()+" excluded by BOTH tags // "+verenaTotal.toString()+" tagged VERENA // "+exceptionTotal.toString()+" tagged EXCEPTION.";root.append(summary);
  const list=document.createElement("div");list.className="sequence-list";list.style.marginTop="8px";
- gaps.forEach(g=>{
-  const key=referenceGapKey(g),isVerena=referenceExceptions.has(key),isException=referenceExceptionTags.has(key);
+ allGaps.forEach(g=>{
+  const key=referenceGapKey(g),isVerena=referenceExceptions.has(key),isException=referenceExceptionTags.has(key),isExcluded=isVerena&&isException;
   const line=document.createElement("div");line.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid #3a3f43";
-  const info=document.createElement("div");
-  const range=document.createElement("strong");range.textContent=g.start===g.end?formatTicketNumber(g.prefix,g.start,g.width):formatTicketNumber(g.prefix,g.start,g.width)+" – "+formatTicketNumber(g.prefix,g.end,g.width);
-  const count=document.createElement("span");count.className="muted";count.textContent=" ("+g.count.toString()+" missing)";
-  info.append(range,count);
+  const info=document.createElement("div"),range=document.createElement("strong");
+  range.textContent=g.start===g.end?formatTicketNumber(g.prefix,g.start,g.width):formatTicketNumber(g.prefix,g.start,g.width)+" – "+formatTicketNumber(g.prefix,g.end,g.width);
+  const count=document.createElement("span");count.className="muted";count.textContent=" ("+g.count.toString()+" "+(isExcluded?"excluded":"missing")+")";info.append(range,count);
   if(isVerena){const tag=document.createElement("span");tag.className="exception-tag";tag.textContent="VERENA ASSET";info.append(tag)}
   if(isException){const tag=document.createElement("span");tag.className="exception-tag";tag.textContent="EXCEPTION";info.append(tag)}
+  if(isExcluded){const tag=document.createElement("span");tag.className="exception-tag";tag.textContent="EXCLUDED FROM MISSING COUNT";info.append(tag)}
   const actions=document.createElement("div");actions.className="actions";
-  const verenaBtn=document.createElement("button");verenaBtn.className="exception-btn"+(isVerena?" active":"");verenaBtn.textContent=isVerena?"REMOVE VERENA TAG":"TAG AS VERENA ASSET";verenaBtn.title=isVerena?"Remove the VERENA label":"Add a VERENA asset label";
-  verenaBtn.addEventListener("click",()=>{if(isVerena){referenceExceptions.delete(key)}else{referenceExceptions.add(key)}saveReferenceExceptions();renderMissingReferences(records)});
-  const exceptionBtn=document.createElement("button");exceptionBtn.className="exception-btn"+(isException?" active":"");exceptionBtn.textContent=isException?"REMOVE EXCEPTION TAG":"TAG AS EXCEPTION";exceptionBtn.title=isException?"Remove the exception label":"Mark this missing reference range as an exception";
-  exceptionBtn.addEventListener("click",()=>{if(isException){referenceExceptionTags.delete(key)}else{referenceExceptionTags.add(key)}saveReferenceExceptionTags();renderMissingReferences(records)});
-  actions.append(verenaBtn,exceptionBtn);line.append(info,actions);list.append(line);
+  const vb=document.createElement("button");vb.className="exception-btn"+(isVerena?" active":"");vb.textContent=isVerena?"REMOVE VERENA TAG":"TAG AS VERENA ASSET";vb.title=isVerena?"Remove the VERENA label":"Add a VERENA asset label";
+  vb.addEventListener("click",()=>{if(isVerena)referenceExceptions.delete(key);else referenceExceptions.add(key);saveReferenceExceptions();renderMissingReferences(records)});
+  const eb=document.createElement("button");eb.className="exception-btn"+(isException?" active":"");eb.textContent=isException?"REMOVE EXCEPTION TAG":"TAG AS EXCEPTION";eb.title=isException?"Remove the exception label":"Mark this missing reference range as an exception";
+  eb.addEventListener("click",()=>{if(isException)referenceExceptionTags.delete(key);else referenceExceptionTags.add(key);saveReferenceExceptionTags();renderMissingReferences(records)});
+  actions.append(vb,eb);line.append(info,actions);list.append(line);
  });
  root.append(list);
- if(verenaTagged.length||exceptionTagged.length){const note=document.createElement("p");note.className="hint";note.textContent="VERENA and EXCEPTION are labels only. Tagged missing numbers remain included in the missing-reference count and all validation checks.";root.append(note)}
+ const note=document.createElement("p");note.className="hint";note.textContent="A reference gap is excluded from the missing-reference total only when BOTH VERENA ASSET and EXCEPTION tags are active. Single-tagged gaps remain counted. You can remove either tag at any time.";root.append(note);
 }
 function renderMissingTickets(rows){
  const gaps=findMissingTicketNumbers(rows);
