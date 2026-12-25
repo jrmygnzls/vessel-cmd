@@ -1,6 +1,30 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>
+/* Basic shared-page access prompt. Convenience gate only; not strong security. */
+(async function(){
+  const KEY="vesselCmdPageAccess";
+  const EXPECTED="a754ce26079757f6c462a1801fbb7fab5c0cef40389eb764aedcdadb9dbaf73a";
+  if(sessionStorage.getItem(KEY)==="granted") return;
+  async function digest(value){
+    const bytes=new TextEncoder().encode(value);
+    const hash=await crypto.subtle.digest("SHA-256",bytes);
+    return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  for(let attempt=0;attempt<5;attempt++){
+    const entered=prompt("ADMIN ACCESS REQUIRED\\nEnter the shared password to continue:");
+    if(entered===null){location.replace("itop-checker.html");return;}
+    if(await digest(entered)===EXPECTED){
+      sessionStorage.setItem(KEY,"granted");
+      return;
+    }
+  }
+  alert("Access denied.");
+  location.replace("itop-checker.html");
+})();
+</script>
+
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101214"><title>VESSEL-CMD // MARITIME MAP</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
